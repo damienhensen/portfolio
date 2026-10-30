@@ -2,7 +2,7 @@
 featured: false
 
 title: Game Backlog
-description: A full-stack game backlog application built with Flutter and Laravel, featuring interchangeable local and remote data sources, automatic game metadata enrichment, CI/CD, and Docker deployment.
+description: A Flutter and Laravel application for tracking games, with local SQLite storage, a REST API, and automatic game information lookup.
 
 type: School Assignment
 
@@ -27,25 +27,25 @@ cover:
 
 problem:
   title: The Problem
-  text: The goal of this project was not simply to build another game tracker, but to explore how a mobile application can be designed around interchangeable data sources and a clean separation between presentation, business logic, and persistence.
+  text: For this assignment, I built an application for keeping track of games I want to play and already own. A key part of the project was supporting both local storage and a backend API. I wanted to keep the storage code separate so switching between the two would not require rewriting the screens.
   points:
-    - Mobile applications should not depend on a single storage implementation.
-    - Business logic should remain independent from the UI.
-    - Additional game information should be retrieved automatically instead of entered manually.
-    - The architecture should be maintainable and easy to extend.
+    - Keep a backlog and wishlist in one place.
+    - Track which games are owned and their play status.
+    - Retrieve game information automatically to reduce manual input.
+    - Support local storage and a backend API through the same interface.
 
 solution:
   title: The Solution
-  text: The application uses Flutter as the client and communicates through a repository abstraction instead of directly accessing storage. Depending on the implementation, requests can be handled by a local SQLite database or a Laravel REST API. The backend enriches games with additional metadata, reducing manual input while demonstrating a scalable full-stack architecture.
+  text: I built a Flutter application with two data source implementations, one using local SQLite storage and another calling a Laravel REST API. Both follow the same interface, so the rest of the application can use either implementation. When using the backend, background jobs retrieve additional game information, including artwork.
   points:
-    - Manage a personal game backlog and wishlist.
-    - Track play and ownership status.
-    - Retrieve additional game metadata automatically.
-    - Switch between local and remote data sources through a shared abstraction.
+    - Add, edit, and remove games from a personal collection.
+    - Track play status and ownership.
+    - Automatically retrieve additional game information through the backend.
+    - Use local SQLite storage or the Laravel API through a shared interface.
 
 architecture:
-  title: Full-Stack Application Flow
-  description: The application is built around a repository abstraction that separates the Flutter frontend from the underlying storage implementation. Instead of communicating directly with a database or API, the UI interacts with a common interface that can delegate requests to either a local SQLite data source or a Laravel REST API. The backend exposes CRUD endpoints, processes background enrichment jobs, and persists data, allowing the application to switch data sources without changing the rest of the codebase.
+  title: How It Works
+  description: The Flutter application accesses game data through a repository layer and a shared data source interface. The local implementation reads and writes to SQLite, while the remote implementation sends requests to the Laravel REST API. Laravel handles CRUD operations, stores the data, and runs background jobs to retrieve additional game information. This keeps the screens separate from the details of how the data is stored.
   tags:
     - Flutter
     - Repository Pattern
@@ -77,46 +77,46 @@ screenshots:
     type: mobile
 
   - src: /images/projects/gamebacklog/detail.jpg
-    alt: Game detail page with automatically enriched metadata
+    alt: Game detail page with automatically retrieved game information
     type: mobile
 
   - src: /images/projects/gamebacklog/edit.jpg
-    alt: Editing an existing game using the management interface
+    alt: Editing an existing game's details
     type: mobile
 
 technicalAnalysis:
-  title: Technical Analysis
+  title: Technical Decisions
 
   decisions:
-    - title: Repository Abstraction
-      description: Rather than tightly coupling the UI to a specific storage solution, the application communicates with a repository interface. This makes it possible to switch between local SQLite storage and a REST API without changing the rest of the application.
+    - title: A Shared Data Source Interface
+      description: Both storage implementations follow the same interface for retrieving, adding, updating, and deleting games. This lets the application use either SQLite or the REST API without putting storage-specific code in the screens.
 
-    - title: Separation Of Responsibilities
-      description: The project follows a layered architecture where presentation, business logic, and data access are separated. This keeps widgets lightweight and makes the application easier to maintain and extend.
+    - title: Separating UI And Data Access
+      description: Presentation, business logic, and data access are kept in separate layers. Widgets handle the interface, while repositories and data sources handle retrieving and storing games.
 
-    - title: Automatic Metadata Enrichment
-      description: Newly added games are enriched by backend jobs that retrieve additional information such as artwork and metadata from an external source. This improves the user experience while demonstrating asynchronous backend processing.
+    - title: Retrieving Game Information In The Background
+      description: The Laravel backend uses background jobs to look up additional information for newly added games. This keeps the lookup separate from the initial request to save a game.
 
-    - title: Deployment And Automation
-      description: The project includes a GitLab CI/CD pipeline and Dockerized services for reproducible deployments. Automated testing helps verify that important functionality continues to work as new features are introduced.
+    - title: Automating Tests And Deployment
+      description: The project includes automated tests, a GitLab CI/CD pipeline, and Docker services. These provide a repeatable way to check changes and deploy the backend.
 
 challenge:
-  title: Challenges
-  description: The biggest challenge was designing an architecture that could support multiple storage implementations without affecting the rest of the application. Building clear abstractions between the UI, repository layer, and backend services made the project significantly more flexible and easier to maintain.
+  title: Supporting Two Data Sources
+  description: The main challenge was making local storage and API requests work through the same interface. Both implementations needed to return the expected game data and support the same operations, even though they retrieve and store it differently. Defining that interface helped me keep those differences out of the UI.
 
 lessons:
-  title: What This Project Demonstrates
+  title: What I Learned
 
   items:
-    - title: Cross-Platform Development
-      description: The project demonstrates building a mobile application using Flutter while integrating it with a custom backend.
+    - title: Building A Flutter Application
+      description: I worked with Flutter to build screens for viewing, adding, and editing games, and connected those screens to local storage and a custom backend.
 
-    - title: Clean Application Architecture
-      description: The application is organized into separate layers for presentation, repositories, services, and data sources, reducing coupling between components.
+    - title: Working With Interchangeable Implementations
+      description: Implementing the same interface for SQLite and the API gave me a practical understanding of how abstractions can reduce the impact of changing a data source.
 
-    - title: Full-Stack Engineering
-      description: The project combines mobile development, backend APIs, databases, background jobs, CI/CD, and Docker into a single application.
+    - title: Connecting Mobile And Backend Development
+      description: The project involved both sides of the application, from Flutter forms and data handling to Laravel endpoints, database storage, and background jobs.
 
-    - title: Production-Oriented Workflow
-      description: Beyond local development, the project includes automated deployment, containerization, environment configuration, and testing practices that mirror real-world software development.
+    - title: Deploying The Backend
+      description: I used Docker, environment configuration, and GitLab CI/CD to run and deploy the backend outside my local development environment.
 ---

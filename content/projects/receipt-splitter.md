@@ -2,7 +2,7 @@
 featured: false
 
 title: Receipt Splitter
-description: A Flutter mobile application for scanning receipts, creating shared bill drafts, splitting expenses between participants, and tracking open settlements using local Drift persistence.
+description: A Flutter application for scanning receipts, splitting expenses between people, and keeping track of who still needs to pay.
 
 type: School Assignment
 
@@ -27,27 +27,27 @@ cover:
 
 problem:
   title: The Problem
-  text: Splitting receipts between multiple people becomes messy when a bill contains several items, different payers, partial payments, and changing participants. A simple receipt scanner is not enough; the application also needs to turn scanned items into a bill that can be edited, split, finalized, and tracked until everyone has paid.
+  text: Splitting a receipt gets more complicated when people pay for different items or only pay back part of what they owe. I wanted to build an application that helps enter receipt items and keeps track of the expenses, who paid, and what everyone still owes.
   points:
-    - Receipt items should not have to be entered manually one by one.
-    - A bill can contain multiple expenses, participants, payers, and debt splits.
-    - Users need to know which bills are still open and who still owes money.
-    - Bill, expense, participant, and payment data should remain available locally on the device.
+    - Entering every receipt item by hand takes time.
+    - Different people can pay for different expenses.
+    - Each expense may need to be split between a different group of people.
+    - Bills and payments need to remain available after closing the application.
 
 solution:
   title: The Solution
-  text: Receipt Splitter combines OCR-assisted receipt scanning with a local shared-expense workflow. Users can scan or import a receipt image, crop it for better recognition, convert detected receipt lines into draft expenses, add participants, assign payers, split costs, finalize bills, and track outstanding payments from a dashboard.
+  text: Receipt Splitter lets users scan a receipt or select an image from their gallery. The application reads the text and turns detected items into an editable bill draft. Users can then add participants, assign who paid, and split each expense. Once the bill is finalized, the application tracks the remaining payments. All data is stored locally on the device.
   points:
-    - Scan receipt images using the device camera or gallery.
-    - Convert OCR output into structured receipt items.
-    - Create editable bill drafts from detected receipt items.
-    - Add participants and split each expense between selected people.
-    - Track draft, open, and settled bills.
-    - View dashboard summaries for open settlements, biggest bills, and largest debtors.
+    - Capture a receipt with the camera or select one from the gallery.
+    - Crop the image before text recognition.
+    - Turn detected receipt items into expenses that can be reviewed and edited.
+    - Assign payers and split expenses between selected participants.
+    - Keep track of draft, open, and settled bills.
+    - View outstanding amounts and who still owes money from the dashboard.
 
 architecture:
-  title: Local-First Mobile Application Flow
-  description: The application uses a layered Flutter architecture. The UI layer is split into pages, widgets, and ViewModels. ViewModels expose screen state and delegate persistence to a repository. The repository uses Drift tables and mappers to translate database rows into UI domain models. OCR follows a separate pipeline where an image is picked or captured, cropped, processed by ML Kit text recognition, parsed into receipt items, and inserted as draft expenses in the local database.
+  title: How It Works
+  description: The Flutter screens use Provider-backed ViewModels to manage state and user actions. A repository handles storage through Drift and SQLite, with mappers converting database rows into models used by the application. Receipt scanning follows a separate flow. The user selects or captures an image, crops it, and runs it through ML Kit text recognition. A parser turns the recognized text into receipt items, which are saved as draft expenses for review.
   tags:
     - Flutter UI
     - Provider ViewModels
@@ -78,7 +78,7 @@ code:
 
 screenshots:
   - src: /images/projects/receiptsplitter/dashboard.jpg
-    alt: Dashboard showing open settlements, latest draft bills, and the largest outstanding shared expenses
+    alt: Dashboard showing outstanding payments, recent drafts, and bill summaries
     type: mobile
 
   - src: /images/projects/receiptsplitter/settled.jpg
@@ -86,56 +86,56 @@ screenshots:
     type: mobile
 
   - src: /images/projects/receiptsplitter/bill-draft.jpg
-    alt: Bill creation screen with participants and imported expenses ready for review before finalization
+    alt: Bill draft with participants and imported expenses ready for review
     type: mobile
 
   - src: /images/projects/receiptsplitter/bill.jpg
-    alt: Bill detail page displaying participants, expenses, payers, and remaining outstanding balances
+    alt: Bill details showing participants, expenses, payers, and outstanding amounts
     type: mobile
 
   - src: /images/projects/receiptsplitter/debtors.jpg
-    alt: Debtors overview aggregating outstanding balances across multiple bills for each participant
+    alt: Overview of each participant's outstanding balance across bills
     type: mobile
 
 technicalAnalysis:
-  title: Technical Analysis
+  title: Technical Decisions
 
   decisions:
-    - title: OCR As An Input Pipeline
-      description: The OCR feature is not treated as a standalone demo. It feeds directly into the bill workflow by converting recognized receipt text into structured receipt items and creating a bill draft from the result.
+    - title: Turning Scanned Text Into Expenses
+      description: ML Kit handles text recognition, and a separate parser turns that text into receipt items. The items become draft expenses so users can review and correct them before finalizing the bill.
 
-    - title: Local-First Persistence With Drift
-      description: Bills, participants, persons, expenses, and expense splits are stored locally using Drift. This makes the application usable without a backend while still keeping the data model relational and structured.
+    - title: Storing Everything Locally
+      description: I used Drift and SQLite to store bills, people, participants, expenses, and splits on the device. This lets the application work without a backend while keeping relationships between the data explicit.
 
-    - title: Repository And Mapper Layer
-      description: Database access is kept behind a BillRepository. Drift rows are converted into UI models through mapper classes, which prevents screens from depending directly on database tables.
+    - title: Separating Database Access
+      description: A BillRepository handles database access, while mapper classes convert Drift rows into application models. This keeps database-specific code out of the screens.
 
-    - title: ViewModel-Driven Screens
-      description: Screens use Provider-backed ViewModels to handle state, subscriptions, validation, and user actions. This keeps UI widgets focused on rendering instead of containing bill and payment logic.
+    - title: Managing Screen State With ViewModels
+      description: Provider-backed ViewModels handle screen state, subscriptions, validation, and user actions. Widgets display that state and pass actions to the ViewModel, keeping bill and payment logic outside the UI.
 
-    - title: Derived Settlement Data
-      description: Dashboard statistics such as open settlement value, top bills, and largest debtors are calculated from bill, expense, and split data instead of being stored separately. This reduces duplicated state and keeps summaries tied to the source data.
+    - title: Calculating Summaries From Existing Data
+      description: Dashboard totals and outstanding balances are calculated from bills, expenses, and splits. Keeping these values calculated avoids storing separate totals that also need to be updated after every change.
 
-    - title: Bill Lifecycle Validation
-      description: A bill starts as a draft, can only be opened after expenses have a payer and valid splits, and becomes settled when all expense splits are fully paid. This gives the application a clear workflow instead of treating bills as simple CRUD records.
+    - title: Checking Bills Before Finalization
+      description: Bills start as drafts. Before a bill can be opened, each expense needs a payer and valid splits. The bill becomes settled once all splits are fully paid.
 
 challenge:
-  title: Challenges
-  description: The main challenge was connecting OCR input to a real expense-splitting workflow. The application has to deal with unreliable OCR text, editable receipt items, participants, payers, split validation, draft bills, open bills, and settlement status. The technical difficulty is not one algorithm, but keeping those concerns separated while still making them work as one mobile flow.
+  title: From Receipt Scan To Settled Bill
+  description: The main challenge was connecting receipt scanning to the rest of the application. Recognized text can contain mistakes, so users need to be able to correct the imported items. Those items then need payers, participants, and valid splits before the bill can be finalized. Partial payments also affect the remaining balances and settlement status. Keeping parsing, validation, and payment calculations separate helped make this flow easier to manage.
 
 lessons:
-  title: What This Project Demonstrates
+  title: What I Learned
 
   items:
-    - title: Mobile Application Architecture
-      description: The project separates screens, reusable widgets, ViewModels, services, repositories, mappers, database tables, and domain models.
+    - title: Structuring A Flutter Application
+      description: I used separate screens, widgets, ViewModels, services, and repositories to keep UI code apart from storage and payment logic.
 
-    - title: Local Data Modeling
-      description: The Drift database models bills, people, participants, expenses, and expense splits as separate relational concepts instead of storing everything as one flat object.
+    - title: Modeling Related Data
+      description: Bills, people, participants, expenses, and splits each have their own role in the database. Working out those relationships was an important part of supporting different payers and partial payments.
 
-    - title: OCR Integration
-      description: The application integrates camera/gallery selection, image cropping, ML Kit text recognition, receipt parsing, and bill creation into one workflow.
+    - title: Working With OCR Output
+      description: Text recognition is only one part of scanning a receipt. I also needed to parse the output into useful items and give users a way to correct the result before using it in a bill.
 
-    - title: Business Logic Outside The UI
-      description: Payment validation, debt aggregation, settlement status updates, and receipt parsing are handled outside presentation widgets, making the application easier to reason about and extend.
+    - title: Keeping Balances And Statuses Consistent
+      description: Payments affect individual splits, participant balances, bill status, and dashboard summaries. Calculating these values from the underlying expense and payment data helped keep them consistent.
 ---

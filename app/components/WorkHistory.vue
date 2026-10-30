@@ -3,28 +3,52 @@ import type { Experience } from "~/types/Experience";
 
 const experiences: Experience[] = [
   {
-    company: "80sInteractive",
+    company: "Hensen Technologies",
+    role: "Owner",
+    start: "Aug 2026",
+    end: "Present",
+    description:
+      "Setting up my own software business, including the website, business administration, and bookkeeping.",
+  },
+  {
+    company: "Sogeti",
+    role: "Cloud & Development Graduation Intern",
+    start: "Sep 2026",
+    end: "Present",
+    description:
+      "Researching traditional and containerized deployments of Java microservices. Set up AWS test infrastructure with EC2 and RDS for Spring Boot services and designed test scenarios to compare response times, resource usage, and deployment behaviour using k6.",
+  },
+  {
+    company: "80s Interactive",
     role: "Full-stack Developer",
     start: "Sep 2022",
     end: "Feb 2026",
     description:
-      "Worked on client projects ranging from webshops and e-learning platforms to tax systems and invoice automation solutions. Developed features using Laravel, Nuxt, and Magento, and helped automate server deployment and configuration using Ansible.",
+      "Developed and maintained Laravel and Nuxt.js applications based on functional requirements and feedback. Built REST APIs and integrations, including Exact Online, and worked with MySQL and MariaDB. Set up GitLab CI/CD pipelines, configured PHP servers, and maintained Magento 2 and WordPress websites and webshops.",
+  },
+  {
+    company: "80s Interactive",
+    role: "Cloud & DevOps Intern",
+    start: "Feb 2024",
+    end: "Jul 2024",
+    description:
+      "Automated Linux and web server setup on DigitalOcean using Ansible, including users, PHP versions, extensions, and SSL certificates. Connected Ansible to GitLab CI/CD for configuration updates and deployments, and used DigitalOcean Load Balancers when deploying a WordPress environment.",
   },
   {
     company: "Brick Zero",
-    role: "Front-End Developer Intern",
-    start: "Oct 2020",
-    end: "Mar 2021",
+    role: "Front-end Developer Intern",
+    start: "Sep 2020",
+    end: "Feb 2021",
     description:
-      "Built custom WordPress components and maintained client websites using HTML, CSS, and JavaScript.",
+      "Built frontend components from designs using HTML, CSS, and JavaScript. Updated and maintained WordPress websites and webshops.",
   },
   {
-    company: "80sInteractive",
+    company: "80s Interactive",
     role: "Full-stack Developer Intern",
     start: "Feb 2020",
-    end: "Aug 2020",
+    end: "Jul 2020",
     description:
-      "Developed a website builder using Laravel and jQuery UI, gaining practical experience in full-stack web development.",
+      "Built a website builder with Laravel for the backend and jQuery for interactive frontend features.",
   },
 ];
 </script>

@@ -1,8 +1,8 @@
 ---
-featured: true
+featured: false
 
 title: FixMyCity
-description: A full-stack issue reporting platform for municipalities, built with Vue, Spring Boot, MySQL, JWT authentication, secure image handling, Cypress tests, and Docker-based deployment.
+description: A Vue and Spring Boot application for reporting local problems, viewing them on a map, and following their progress.
 
 type: School Assignment
 
@@ -27,26 +27,26 @@ cover:
 
 problem:
   title: The Problem
-  text: Public space problems are easy to notice but not always easy to report or follow up on. Citizens need a simple way to submit reports, while administrators need a clear workflow for reviewing issues and keeping users updated.
+  text: Reporting a problem in your neighbourhood should be straightforward. Users need to explain what is wrong and where it is, but they also need to know what happens after submitting a report. Administrators need a way to review those reports and keep their status up to date.
   points:
-    - Citizens need a simple way to report local problems.
-    - Reports need useful context such as images, categories, urgency, and location.
-    - Users need feedback after submitting a report.
-    - Administrators need a central place to manage and update reports.
+    - Users need an easy way to report problems in their neighbourhood.
+    - Images and location data help explain the problem.
+    - Users need to be able to follow the progress of their reports.
+    - Administrators need an overview of reports and their current status.
 
 solution:
   title: The Solution
-  text: FixMyCity is a full-stack platform where users can create issue reports, upload images, view reports on a map, track their own submissions, and receive notifications when administrators update the status of an issue.
+  text: FixMyCity lets users submit reports with images and a location, browse reports in a feed or on a map, and track their own submissions. Administrators can manage reports through a separate dashboard. When they change a report's status, the user receives a notification.
   points:
-    - Users can submit public space reports with images and location data.
-    - Reports can be filtered by tag, urgency, and status.
-    - Issues can be viewed in both a feed and an interactive map.
-    - Admins can update issue statuses from a dedicated dashboard.
-    - Users receive notifications when their reports are updated.
+    - Submit reports with images and location data.
+    - Filter reports by tag, urgency, and status.
+    - Browse reports in a feed or on an interactive map.
+    - Manage reports and update their status through an admin dashboard.
+    - Receive notifications when a report's status changes.
 
 architecture:
-  title: Full-Stack Application Flow
-  description: The application consists of a Vue frontend, a Spring Boot REST API, and a MySQL database. Users can create reports, upload images, track issue statuses, and receive notifications when administrators update their reports. JWT authentication secures API access while Docker is used for deployment.
+  title: How It Works
+  description: The Vue frontend communicates with a Spring Boot REST API, which stores application data in MySQL. Images are stored in S3, and JWT access tokens and refresh tokens handle authentication. The backend checks access to protected features, including report management and administrative actions. Docker is used to package the services for deployment.
   tags:
     - Vue
     - REST API
@@ -105,38 +105,38 @@ screenshots:
     type: desktop
 
 technicalAnalysis:
-  title: Technical Analysis
+  title: Technical Decisions
 
   decisions:
-    - title: Frontend And Backend Separation
-      description: The application was built as a separate Vue frontend and Spring Boot backend communicating through a REST API. This allowed both applications to be developed, tested, and deployed independently while maintaining a clear separation of responsibilities.
+    - title: Separate Frontend And Backend
+      description: The Vue frontend and Spring Boot backend communicate through a REST API. Keeping them separate made it possible to develop, test, and deploy each application independently.
 
-    - title: Authentication And Authorization
-      description: JWT access tokens and refresh tokens were used to secure the API. Protected endpoints validate authenticated users before allowing access to features such as issue creation, profile management, notifications, and administrative actions.
+    - title: Checking Access In The Backend
+      description: The application uses JWT access tokens and refresh tokens for authentication. The backend checks who is making a request and whether they are allowed to perform the action, including managing reports, accessing profile data, and using admin features.
 
-    - title: Issue Management Workflow
-      description: The core of the application revolves around issue reports. Users can create reports with location data and images, while administrators review submissions, update statuses, and trigger notifications that keep users informed about progress.
+    - title: Connecting Reports And Notifications
+      description: Reports connect several parts of the application, including users, images, locations, and statuses. When an administrator updates a report's status, the backend creates a notification for the user who submitted it.
 
-    - title: Deployment And Quality Assurance
-      description: The project includes Dockerized services, automated deployments, and Cypress end-to-end tests. This helped ensure that important user flows continued to work correctly as new features were added.
+    - title: Testing And Deployment
+      description: The project uses Docker for deployment and Cypress for end-to-end testing. Automated deployments and tests helped check that existing user flows still worked as the application changed.
 
 challenge:
-  title: Challenges
-  description: The main challenge in this project was not one single difficult algorithm, but the amount of connected application features. Authentication affects protected routes, image access, user profiles, issue ownership, admin permissions, and notifications. The project needed enough structure to keep those parts separated while still making them work together as one application.
+  title: Connecting The Features
+  description: The main challenge was getting all the features to work together. Authentication affects protected pages, image access, profiles, report ownership, and admin permissions. A status update also needs to reach the right user through a notification. Keeping these responsibilities separate made the code easier to follow while still allowing the features to work together.
 
 lessons:
-  title: What This Project Demonstrates
+  title: What I Learned
 
   items:
-    - title: Full-Stack Application Development
-      description: The project combines frontend views, backend APIs, database persistence, authentication, image uploads, notifications, map integration, and deployment into one complete application.
+    - title: Building A Complete Application
+      description: This project brought together frontend pages, backend endpoints, database storage, authentication, image uploads, notifications, and a map. It gave me experience with how changes in one part of an application affect the others.
 
-    - title: Practical Backend Structure
-      description: The backend is organized into controllers, DTOs, entities, repositories, services, filters, configuration classes, and seeders. This keeps request handling, business logic, persistence, security, and setup code separated.
+    - title: Organizing A Spring Boot Backend
+      description: The backend separates request handling, business logic, database access, and security into controllers, DTOs, services, repositories, and configuration classes. This made it easier to find the right place for new code and changes.
 
-    - title: Frontend Reuse
-      description: Reusable services and composables handle repeated frontend concerns such as sessions, authenticated requests, secure image loading, image uploads, deletion, flash messages, and availability checks.
+    - title: Reusing Frontend Logic
+      description: Shared services and composables handle recurring tasks such as authenticated requests, session management, image loading, uploads, and flash messages. This reduced repeated logic across pages.
 
-    - title: Production-Oriented Workflow
-      description: The project goes beyond local development by including Docker, environment configuration, CI/CD, automated testing, test deployment, and production deployment.
+    - title: Taking The Application Beyond Local Development
+      description: I worked with Docker, environment configuration, CI/CD, and separate test and production deployments. This helped me understand what is needed to run and update an application outside my own development environment.
 ---

@@ -3,58 +3,76 @@ import type { JourneyItem } from "~/types/JourneyItem";
 
 const journey: JourneyItem[] = [
   {
-    year: "2017",
-    title: "Started MBO Application & Media Development",
+    year: "2018",
+    title: "Started MBO Media Development",
     description:
-      "Originally planned to become a game developer, but switched to web development after learning more about the industry.",
+      "Originally wanted to become a game developer, but shifted towards web development after learning more about the industry.",
   },
   {
     year: "2020",
-    title: "First Internship at 80sInteractive",
+    title: "First Internship at 80s Interactive",
     description:
-      "Worked on a website builder using Laravel and jQuery UI and gained my first professional development experience.",
+      "Built a website builder with Laravel and jQuery and gained my first experience working as a developer.",
   },
   {
     year: "2020",
     title: "Front-end Internship at Brick Zero",
     description:
-      "Worked with WordPress, maintained websites, and built custom blocks using HTML, CSS, and JavaScript.",
+      "Built frontend components from designs using HTML, CSS, and JavaScript, and maintained WordPress websites and webshops.",
   },
   {
     year: "2021",
     title: "Graduated from MBO",
     description:
-      "Completed the Application & Media Development program and started working professionally as a developer.",
+      "Completed the Media Development program at Mediacollege Amsterdam.",
   },
   {
     year: "2021",
-    title: "Briefly Studied Physiotherapy",
+    title: "Tried Physiotherapy",
     description:
-      "Tried a completely different career path before deciding software development was the better fit.",
+      "Tried a different direction before deciding that software development was a better fit for me.",
   },
   {
     year: "2022",
     title: "Started HBO Software Engineering",
     description:
-      "Returned to software and began the Software Engineering program at the Amsterdam University of Applied Sciences.",
+      "Started HBO-ICT Software Engineering at the Amsterdam University of Applied Sciences to build on my development experience.",
   },
   {
     year: "2022",
-    title: "Full-Stack Developer at 80sInteractive",
+    title: "Full-stack Developer at 80s Interactive",
     description:
-      "Worked on webshops, e-learning platforms, tax systems, and deployment automation using Laravel and Nuxt.",
+      "Developed Laravel and Nuxt.js applications, built API integrations, and maintained Magento and WordPress projects alongside my studies.",
+  },
+  {
+    year: "2024",
+    title: "Cloud & DevOps Internship",
+    description:
+      "Automated server setup and deployments at 80s Interactive using Ansible, DigitalOcean, and GitLab CI/CD.",
   },
   {
     year: "2025",
-    title: "Russian Minor",
+    title: "Completed an AI Minor",
     description:
-      "Took a detour into a Russian minor before returning to finish the Software Engineering program.",
+      "Worked with Python and JupyterLab to train and evaluate machine learning models, analyse data, and explore speech recognition and speaker diarization.",
+  },
+  {
+    year: "2025",
+    title: "Studied Russian",
+    description:
+      "Explored an interest in Russian through a university course before returning my focus to Software Engineering.",
   },
   {
     year: "2026",
-    title: "Final Year of HBO Software Engineering",
+    title: "Started Hensen Technologies",
     description:
-      "Currently focused on completing my degree, building personal projects, and preparing for the next step in my software engineering career.",
+      "Started setting up my own software business, including the website, administration, and bookkeeping.",
+  },
+  {
+    year: "2026",
+    title: "Graduation Internship at Sogeti",
+    description:
+      "Researching traditional and containerized deployments of Java microservices, using Spring Boot, AWS, and k6 to compare their behaviour.",
   },
 ];
 </script>

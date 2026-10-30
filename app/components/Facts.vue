@@ -9,7 +9,7 @@
           name="heroicons:briefcase"
           class="text-text lg:text-text-muted text-3xl lg:text-lg"
         />
-        <span class="text-sm"> 4 Years Experience </span></span
+        <span class="text-sm"> 6 Years Experience </span></span
       >
       <div class="border-border hidden border-r lg:block"></div>
 
