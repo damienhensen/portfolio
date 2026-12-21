@@ -1,45 +1,9 @@
 <script setup lang="ts">
+import { projectEntries as entries } from "~/constants/projects";
 const { t } = useRetro();
 const { data: projects } = await useAsyncData("retro-directory", () =>
   queryCollection("projects").select("title", "path", "description").all(),
 );
-const entries = [
-  [
-    "InvoicePilot",
-    "IP",
-    "#328bdb",
-    "Extract invoice data from PDFs with a local language model, then review the results before approval.",
-    "Haal met een lokaal taalmodel factuurgegevens uit pdf’s en controleer ze voor goedkeuring.",
-  ],
-  [
-    "FixMyCity",
-    "FC",
-    "#1954a3",
-    "Report problems in your neighbourhood and track repairs on a map.",
-    "Meld problemen in je buurt en volg reparaties op de kaart.",
-  ],
-  [
-    "Game Backlog",
-    "GB",
-    "#7d499e",
-    "Keep track of games, look up new titles and access your collection offline.",
-    "Houd je games bij, zoek nieuwe titels en bekijk je collectie offline.",
-  ],
-  [
-    "Receipt Splitter",
-    "RS",
-    "#289899",
-    "Scan a receipt, split the bill and see who still owes what.",
-    "Scan een bon, verdeel de rekening en bekijk wie nog moet betalen.",
-  ],
-  [
-    "StockGuard",
-    "SG",
-    "#26654d",
-    "Reserve stock safely when several orders arrive at once.",
-    "Reserveer voorraad zonder dubbele boekingen als meerdere bestellingen tegelijk binnenkomen.",
-  ],
-] as const;
 const rows = computed(() =>
   (projects.value ?? [])
     .map((project) => {
@@ -60,7 +24,7 @@ const rows = computed(() =>
     <article v-for="row in rows" :key="row.path">
       <span :style="{ backgroundColor: row.color }">{{ row.initials }}</span>
       <div>
-        <NuxtLink :to="row.path">{{ row.title }}</NuxtLink
+        <NuxtLink :to="row.path + '/'">{{ row.title }}</NuxtLink
         >{{ row.summary }}
       </div>
     </article></RetroPanel

@@ -1,5 +1,12 @@
 <script setup lang="ts">
 const { nl, t, menu } = useRetro();
+const route = useRoute();
+const section = computed(() =>
+  menu.value.find(
+    ([, path]) =>
+      route.path === path || (path !== "/" && route.path.startsWith(path)),
+  ),
+);
 const today = useState("retro-date", () => Date.now());
 onMounted(() => {
   today.value = Date.now();
@@ -61,13 +68,14 @@ onMounted(() => {
         v-for="[label, url] in menu"
         :key="url"
         :to="url"
+        :class="{ 'router-link-exact-active': section?.[1] === url }"
         class="bar flex-1"
         >{{ label }}</NuxtLink
       >
     </nav>
     <div class="strip flex items-center gap-3">
       <span class="mr-auto"
-        >» {{ t("You are here", "Je bent hier") }} / Home</span
+        >» {{ t("You are here", "Je bent hier") }} / {{ section?.[0] }}</span
       >
       <time>{{
         new Date(today).toLocaleDateString(t("en-GB", "nl-NL"), {

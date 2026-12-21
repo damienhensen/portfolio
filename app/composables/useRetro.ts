@@ -6,10 +6,10 @@ export function useRetro() {
     () =>
       [
         ["Home", "/"],
-        [t("Projects", "Projecten"), "/projects"],
-        ["Weblog", "/blog"],
-        [t("About me", "Over mij"), "/about"],
-        ["Contact", "mailto:damhen80@gmail.com"],
+        [t("Projects", "Projecten"), "/projects/"],
+        ["Weblog", "/blog/"],
+        [t("About me", "Over mij"), "/about/"],
+        ["Contact", "/contact/"],
       ] as const,
   );
   return { nl, skin, t, menu };

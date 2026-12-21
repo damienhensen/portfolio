@@ -34,7 +34,7 @@ const { data: post } = await useAsyncData("retro-post", () =>
         }}
         / {{ post.tags?.[0] }}</small
       >
-      <NuxtLink :to="post.path">{{ post.title }}</NuxtLink>
+      <NuxtLink :to="post.path + '/'">{{ post.title }}</NuxtLink>
       {{
         post.path.endsWith("building-my-portfolio")
           ? t(
@@ -63,7 +63,7 @@ const { data: post } = await useAsyncData("retro-post", () =>
           )
         }}
       </p>
-      <NuxtLink to="/about"
+      <NuxtLink to="/about/"
         >{{
           t("My journey and work history", "Mijn achtergrond en werkervaring")
         }}
