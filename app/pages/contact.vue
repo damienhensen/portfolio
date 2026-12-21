@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { profiles } from "~/constants/profiles";
+definePageMeta({ layout: "retro" });
+const { t } = useRetro();
+useHead({
+  link: [{ rel: "canonical", href: "https://damienhensen.nl/contact/" }],
+});
+useSeoMeta({
+  title: "Contact | Damien Hensen",
+  description: () =>
+    t(
+      "Contact Damien Hensen about a project or job opportunity.",
+      "Neem contact op met Damien Hensen over een project of vacature.",
+    ),
+});
+const { data: projects } = await useAsyncData("contact-repos", () =>
+  queryCollection("projects").select("title", "demo").all(),
+);
+</script>
+<template>
+  <RetroPanel title="Contact / E-mail"
+    ><div class="copy">
+      <h2>{{ t("Send me an email", "Stuur me een mail") }}</h2>
+      <p>
+        {{
+          t(
+            "Have a question about a project or a job opening? Email is the easiest way to reach me.",
+            "Een vraag over een project of een interessante vacature? Je bereikt me het makkelijkst per mail.",
+          )
+        }}
+      </p>
+      <small class="border bg-white p-2"
+        >{{ t("TO", "AAN") }}: damhen80@gmail.com</small
+      >
+      <a href="mailto:damhen80@gmail.com"
+        >{{ t("Open email client", "Open je mailprogramma") }} »</a
+      >
+    </div></RetroPanel
+  >
+  <RetroPanel :title="t('Address book', 'Adresboek')">
+    <div class="copy" v-for="[name, url] in profiles" :key="name">
+      <h3>{{ name }}</h3>
+      <a :href="url" target="_blank" rel="noopener noreferrer"
+        >{{ url.replace("https://", "") }} ↗</a
+      >
+    </div>
+  </RetroPanel>
+  <RetroPanel :title="t('Project questions', 'Vragen over projecten')"
+    ><div class="copy">
+      <p>
+        {{
+          t(
+            "Found a bug? Include the project name, what you tried and what happened. A screenshot helps too.",
+            "Een fout gevonden? Vermeld het project, wat je probeerde en wat er gebeurde. Een screenshot helpt ook.",
+          )
+        }}
+      </p>
+      <NuxtLink to="/projects/"
+        >{{ t("Browse projects", "Bekijk de projecten") }} »</NuxtLink
+      >
+    </div></RetroPanel
+  >
+  <RetroPanel :title="t('Project repositories', 'Broncode')"
+    ><div class="copy">
+      <template v-for="project in projects" :key="project.title"
+        ><a
+          v-if="project.demo?.source"
+          class="block"
+          :href="project.demo.source"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ project.title }} / GitHub ↗</a
+        ></template
+      >
+    </div></RetroPanel
+  >
+</template>

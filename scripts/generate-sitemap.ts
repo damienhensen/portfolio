@@ -16,6 +16,7 @@ type Route = {
 const routes: Route[] = [
   { loc: "/", changeFreq: "monthly", priority: "1.0" },
   { loc: "/about/", changeFreq: "monthly", priority: "0.8" },
+  { loc: "/contact/", changeFreq: "monthly", priority: "0.7" },
   { loc: "/blog/", changeFreq: "monthly", priority: "0.9" },
   { loc: "/projects/", changeFreq: "monthly", priority: "0.9" },
 ];
