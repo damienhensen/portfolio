@@ -6,7 +6,8 @@ const {
   track,
   position,
   volume,
-  playing,
+  meter,
+  bandCount,
   eq,
   play,
   pause,
@@ -36,17 +37,8 @@ const clock = (n: number) =>
             S T E R E O
           </span>
         </div>
-        <div class="meter">
-          <i
-            v-for="i in 34"
-            :key="i"
-            :style="{
-              height:
-                (playing
-                  ? 20 + Math.abs(Math.sin(i * 12 + position * 6)) * 80
-                  : 15) + '%',
-            }"
-          />
+        <div ref="meter" class="meter" aria-hidden="true">
+          <i v-for="i in bandCount" :key="i" />
         </div>
         {{ pad(index + 1) }}. {{ track.name }} {{ clock(track.duration) }}
       </div>
@@ -143,7 +135,9 @@ strong {
   gap: 2px;
   margin: 3px 0;
 }
-i {
+.meter i {
+  height: 2px;
+  transition: height 65ms linear;
   flex: 1;
   background: linear-gradient(#ff8934, #ffeb51, #48ed25);
 }

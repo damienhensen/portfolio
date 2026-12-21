@@ -11,13 +11,15 @@ export function useRetroPlayer() {
   const volume = ref(5);
   const playing = ref(false);
   const eq = ref(true);
+  const { meter, bandCount, connectSpectrum } = useSpectrum(playing);
+  let output: GainNode | undefined;
   let audio: HTMLAudioElement | undefined;
   let context: AudioContext | undefined;
   let filter: BiquadFilterNode | undefined;
 
   function createPlayer() {
     const player = new Audio();
-    player.volume = volume.value / 100;
+
     player.ontimeupdate = () => (position.value = player.currentTime);
     player.onplaying = () => (playing.value = true);
     player.onpause = () => (playing.value = false);
@@ -30,7 +32,14 @@ export function useRetroPlayer() {
       filter.type = "highshelf";
       filter.frequency.value = 3500;
       filter.gain.value = eq.value ? 3 : 0;
-      context.createMediaElementSource(player).connect(filter).connect(context.destination);
+      // Measure the EQ output before applying the listener's volume.
+      output = context.createGain();
+      output.gain.value = volume.value / 100;
+      context.createMediaElementSource(player).connect(filter);
+      connectSpectrum(context, filter);
+      filter.connect(output).connect(context.destination);
+    } else {
+      player.volume = volume.value / 100;
     }
     return player;
   }
@@ -96,7 +105,8 @@ export function useRetroPlayer() {
   }
 
   watch(volume, (v) => {
-    if (audio) audio.volume = v / 100;
+    if (output) output.gain.value = v / 100;
+    else if (audio) audio.volume = v / 100;
   });
   watch(eq, (enabled) => {
     if (filter) filter.gain.value = enabled ? 3 : 0;
@@ -111,5 +121,5 @@ export function useRetroPlayer() {
     void context?.close();
   });
 
-  return { tracks, index, track, position, volume, playing, eq, play, pause, stop, select, seek };
+  return { meter, bandCount, tracks, index, track, position, volume, playing, eq, play, pause, stop, select, seek };
 }
