@@ -124,6 +124,16 @@ The purpose of this portfolio is to demonstrate real software engineering work, 
 
 Rather than simply showing screenshots, projects explain how they were designed and built.
 
+## Music credits
+
+The portfolio's background music is licensed separately under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+- [Glass Bubbles (Frutiger Aero Nostalgic Dreamy)](https://pixabay.com/music/ambient-glass-bubbles-frutiger-aero-nostalgic-dreamy-647981/) by 9JackJack8
+- [Glass Horizon (Frutiger Aero Dreamy Chill)](https://pixabay.com/music/ambient-glass-horizon-frutiger-aero-dreamy-chill-644466/) by 9JackJack8
+- [Frutiger aero](https://pixabay.com/music/electronic-frutiger-aero-472282/) by Mewwwwwww
+
+Please download tracks from the original artist pages above. The license prohibits redistributing the music as standalone files.
+
 ## License
 
 This repository is intended as my personal portfolio. Feel free to use it for inspiration, but please do not copy the content directly.

@@ -1,106 +1,115 @@
 const tracks = [
-  {
-    name: "Midnight Orbit",
-    duration: 222,
-    notes: [48, 55, 60, 63, 58, 55, 51, 55],
-  },
-  { name: "Dial Tone", duration: 177, notes: [50, 57, 62, 69, 65, 57, 60, 64] },
-  {
-    name: "After Hours",
-    duration: 256,
-    notes: [45, 52, 55, 59, 64, 59, 55, 52],
-  },
+  { name: "Glass Bubbles", file: "glass-bubbles", duration: 138, rate: 44.1 },
+  { name: "Glass Horizon", file: "glass-horizon", duration: 126, rate: 44.1 },
+  { name: "Frutiger Aero", file: "frutiger-aero", duration: 160, rate: 48 },
 ];
-const offsets = [0, -5, 3, -2];
 
 export function useRetroPlayer() {
   const index = ref(0);
   const track = computed(() => tracks[index.value]!);
   const position = ref(0);
-  const volume = ref(25);
+  const volume = ref(5);
   const playing = ref(false);
-
   const eq = ref(true);
+  let audio: HTMLAudioElement | undefined;
   let context: AudioContext | undefined;
-  let timer: number | undefined;
-  let start = 0;
-  let beat = -1;
-  let output: GainNode | undefined;
+  let filter: BiquadFilterNode | undefined;
+
+  function createPlayer() {
+    const player = new Audio();
+    player.volume = volume.value / 100;
+    player.ontimeupdate = () => (position.value = player.currentTime);
+    player.onplaying = () => (playing.value = true);
+    player.onpause = () => (playing.value = false);
+    player.onended = () => select(index.value + 1);
+    player.onerror = () => (playing.value = false);
+
+    if (typeof AudioContext !== "undefined") {
+      context = new AudioContext();
+      filter = context.createBiquadFilter();
+      filter.type = "highshelf";
+      filter.frequency.value = 3500;
+      filter.gain.value = eq.value ? 3 : 0;
+      context.createMediaElementSource(player).connect(filter).connect(context.destination);
+    }
+    return player;
+  }
+
+  function cancelAutoplay() {
+    window.removeEventListener("click", retryAutoplay);
+    window.removeEventListener("keydown", retryAutoplay);
+  }
+
+  function retryAutoplay(event: Event) {
+    if (event instanceof KeyboardEvent && (event.repeat || event.isComposing)) return;
+    if (event.target instanceof Element && event.target.closest(".deck, .list")) return;
+    play();
+  }
+
+  onMounted(() => {
+    window.addEventListener("click", retryAutoplay);
+    window.addEventListener("keydown", retryAutoplay);
+    play();
+  });
+
+  function play() {
+    audio ??= createPlayer();
+
+    const src = "/music/" + track.value.file + ".mp3";
+    if (audio.getAttribute("src") !== src) {
+      audio.src = src;
+      audio.currentTime = position.value;
+    }
+    // Start both operations during the same user gesture.
+    void Promise.all([audio.play(), context?.resume()]).then(cancelAutoplay).catch((error) => {
+      if (error.name === "NotAllowedError") {
+        playing.value = false;
+        return;
+      }
+      if (error.name !== "AbortError") {
+        playing.value = false;
+        console.warn("Audio playback failed", error);
+      }
+    });
+  }
+
   function pause() {
-    clearInterval(timer);
-    output?.disconnect();
+    cancelAutoplay();
+    audio?.pause();
     playing.value = false;
   }
+
+  function seek(seconds: number) {
+    position.value = seconds;
+    if (audio) audio.currentTime = seconds;
+  }
+
   function stop() {
     pause();
-    position.value = 0;
+    seek(0);
   }
+
   function select(i: number) {
     stop();
     index.value = (i + tracks.length) % tracks.length;
     play();
   }
-  function tick(): void {
-    if (!context || !output) return;
-    const now = context.currentTime;
-    position.value = now - start;
-    if (position.value >= track.value.duration) return select(index.value + 1);
-    const step = Math.floor(position.value / (0.29 - index.value * 0.035));
-    if (step === beat) return;
-    beat = step;
-    const notes = track.value.notes;
-    const phrase = Math.floor(step / 16) % offsets.length;
-    const note = notes[step % notes.length]! + offsets[phrase]!;
-    playNote(context, output, note);
-  }
-  function playNote(context: AudioContext, output: GainNode, note: number) {
-    const now = context.currentTime;
-    const osc = context.createOscillator();
-    const gain = context.createGain();
-    osc.type = eq.value ? "triangle" : "sine";
-    osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.32, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-    osc.connect(gain).connect(output);
-    osc.start();
-    osc.stop(now + 0.8);
-  }
-  function play() {
-    if (playing.value) return;
-    context ??= new AudioContext();
-    void context.resume();
-    output = context.createGain();
-    output.gain.value = volume.value / 100;
-    output.connect(context.destination);
-    start = context.currentTime - position.value;
-    playing.value = true;
-    beat = -1;
-    timer = window.setInterval(tick, 40);
-  }
+
   watch(volume, (v) => {
-    if (output) output.gain.value = v / 100;
+    if (audio) audio.volume = v / 100;
   });
-  function seek(seconds: number) {
-    position.value = seconds;
-    if (context) start = context.currentTime - position.value;
-  }
+  watch(eq, (enabled) => {
+    if (filter) filter.gain.value = enabled ? 3 : 0;
+  });
   onUnmounted(() => {
     pause();
+    if (audio) {
+      audio.onended = null;
+      audio.removeAttribute("src");
+      audio.load();
+    }
     void context?.close();
   });
-  return {
-    tracks,
-    index,
-    track,
-    position,
-    volume,
-    playing,
-    eq,
-    play,
-    pause,
-    stop,
-    select,
-    seek,
-  };
+
+  return { tracks, index, track, position, volume, playing, eq, play, pause, stop, select, seek };
 }

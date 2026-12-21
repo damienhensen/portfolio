@@ -31,7 +31,7 @@ const clock = (n: number) =>
         <div class="flex items-center justify-between">
           <strong>{{ clock(position) }}</strong>
           <span>
-            128 kbps 44 kHz
+            256 kbps {{ track.rate }} kHz
             <br />
             S T E R E O
           </span>
