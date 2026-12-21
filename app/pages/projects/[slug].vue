@@ -21,23 +21,52 @@ const contentPath = computed(() =>
 
 const { data: project } = await useAsyncData(
   `project-${contentPath.value}`,
-  () => queryCollection("projects").path(contentPath.value).first(),
+  () =>
+    queryCollection("projects")
+      .select(
+        "title",
+        "path",
+        "description",
+        "tags",
+        "date",
+        "type",
+        "demo",
+        "cover",
+        "screenshots",
+      )
+      .path(contentPath.value)
+      .first(),
 );
 
 if (!project.value)
   throw createError({ statusCode: 404, statusMessage: "Project not found" });
-// SEO
+const { describe, projectType } = useProjectText();
+const story = computed(() => describe(project.value!));
+const images = computed(() => {
+  const item = project.value!;
+  return item.screenshots?.length
+    ? item.screenshots
+    : item.cover?.src
+      ? [item.cover]
+      : [];
+});
+const current = ref(0);
+const image = computed(() => images.value[current.value]);
+function step(delta: number) {
+  current.value =
+    (current.value + delta + images.value.length) % images.value.length;
+}
+
 useSeoMeta({
   title: `${project.value?.title} | Damien Hensen`,
-  description: project.value?.description,
+  description: () => story.value.summary,
 
   ogTitle: project.value?.title,
-  ogDescription: project.value?.description,
+  ogDescription: () => story.value.summary,
   ogType: "article",
   ogUrl: `https://damienhensen.nl${route.path}`,
   twitterCard: "summary_large_image",
 
-  // Add if every project has a cover
   ogImage: project.value?.cover?.src
     ? `https://damienhensen.nl${project.value?.cover.src}`
     : undefined,
@@ -50,125 +79,96 @@ useHead({
   script: [
     {
       type: "application/ld+json",
-      innerHTML: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "SoftwareSourceCode",
-        name: project.value?.title,
-        description: project.value?.description,
-        codeRepository: project.value?.demo?.source,
-        url: `https://damienhensen.nl${route.path}`,
-        author: {
-          "@type": "Person",
-          name: "Damien Hensen",
-          url: "https://damienhensen.nl/about",
-        },
-        programmingLanguage: project.value?.tags,
-      }),
+      innerHTML: () =>
+        JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          name: project.value?.title,
+          description: story.value.summary,
+          codeRepository: project.value?.demo?.source,
+          url: `https://damienhensen.nl${route.path}`,
+          author: {
+            "@type": "Person",
+            name: "Damien Hensen",
+            url: "https://damienhensen.nl/about",
+          },
+          programmingLanguage: project.value?.tags,
+        }),
     },
   ],
 });
 </script>
-
 <template>
-  <div v-if="project" class="flex flex-col gap-2">
-    <RetroPanel
-      :title="t('Project file', 'Projectdossier') + ' / ' + project.title"
-    >
-      <div class="copy">
-        <h2>{{ project.title }}</h2>
-        <small
-          >{{ project.date.slice(0, 10) }} /
-          {{ project.tags.join(" · ") }}</small
-        >
-        <p lang="en">{{ project.description }}</p>
-        <img
-          v-if="project.cover?.src"
-          :src="project.cover.src"
-          :alt="project.cover.alt"
-        /></div
-    ></RetroPanel>
-    <RetroPanel
-      v-for="(section, i) in [project.problem, project.solution]"
-      :key="i"
-      :title="
-        i ? t('The solution', 'De oplossing') : t('The problem', 'Het probleem')
-      "
-    >
-      <div class="copy" lang="en">
-        <p>{{ section.text }}</p>
-        <ul v-if="section.points?.length">
-          <li v-for="point in section.points" :key="point">{{ point }}</li>
-        </ul>
-      </div></RetroPanel
-    >
-    <RetroPanel
-      v-if="project.architecture"
-      :title="t('How it works', 'Hoe het werkt')"
-      ><div class="copy">
-        <p lang="en">{{ project.architecture.description }}</p>
-        <small>{{ project.architecture.tags?.join(" → ") }}</small>
-      </div></RetroPanel
-    >
-    <RetroPanel v-if="project.screenshots?.length" title="Screenshots"
-      ><div class="copy flex snap-x gap-3 overflow-x-auto">
+  <article v-if="project" class="story">
+    <header class="bar flex items-center justify-between gap-2 px-3 py-1">
+      <NuxtLink to="/projects/"
+        >« {{ t("All projects", "Alle projecten") }}</NuxtLink
+      >
+      <span
+        >{{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}</span
+      >
+    </header>
+    <div class="copy">
+      <h2>{{ project.title }}</h2>
+      <small>{{ project.tags.join(" · ") }}</small>
+      <p class="lead">{{ story.summary }}</p>
+      <figure v-if="image">
         <a
-          v-for="image in project.screenshots"
-          :key="image.src"
           :href="image.src"
-          class="max-w-full shrink-0 snap-start"
           target="_blank"
           rel="noopener noreferrer"
-          ><img :src="image.src" :alt="image.alt" loading="lazy"
-        /></a></div
-    ></RetroPanel>
-    <RetroPanel
-      v-if="project.technicalAnalysis"
-      :title="t('Technical decisions', 'Technische keuzes')"
-      ><div
-        class="copy"
-        lang="en"
-        v-for="item in project.technicalAnalysis.decisions"
-        :key="item.title"
-      >
-        <h3>{{ item.title }}</h3>
-        <p>{{ item.description }}</p>
-      </div></RetroPanel
-    >
-    <RetroPanel
-      v-if="project.code"
-      :title="project.code.filename + ' / ' + project.code.language"
-      ><div class="copy">
-        <pre><code>{{project.code.content}}</code></pre>
-      </div></RetroPanel
-    >
-    <RetroPanel
-      v-if="project.challenge"
-      :title="t('What went wrong', 'Wat ging er mis?')"
-      ><div class="copy" lang="en">
-        {{ project.challenge.description }}
-      </div></RetroPanel
-    >
-    <RetroPanel
-      v-if="project.lessons"
-      :title="t('What I learned', 'Wat ik heb geleerd')"
-      ><div
-        class="copy"
-        lang="en"
-        v-for="item in project.lessons.items"
-        :key="item.title"
-      >
-        <h3>{{ item.title }}</h3>
-        <p>{{ item.description }}</p>
-      </div></RetroPanel
-    >
-    <RetroPanel title="Links"
-      ><div class="copy flex flex-wrap gap-4">
+          :title="t('Open full size', 'Open op ware grootte')"
+        >
+          <img :src="image.src" :alt="story.caption(image)" />
+        </a>
+        <figcaption>
+          <div v-if="images.length > 1" class="controls">
+            <button
+              :aria-label="t('Previous image', 'Vorige afbeelding')"
+              @click="step(-1)"
+            >
+              ◀
+            </button>
+            {{ current + 1 }} / {{ images.length }}
+            <button
+              :aria-label="t('Next image', 'Volgende afbeelding')"
+              @click="step(1)"
+            >
+              ▶
+            </button>
+          </div>
+          <span aria-live="polite">{{ story.caption(image) }}</span>
+        </figcaption>
+      </figure>
+      <h3 v-if="story.paragraphs.length">
+        {{ t("About this project", "Over dit project") }}
+      </h3>
+      <p v-for="paragraph in story.paragraphs" :key="paragraph">
+        {{ paragraph }}
+      </p>
+      <table v-if="story.results">
+        <caption>
+          {{
+            t(
+              "Local k6 tests · 100 virtual users · three runs per scenario",
+              "Lokale k6-tests · 100 virtuele gebruikers · drie runs per scenario",
+            )
+          }}
+        </caption>
+        <tbody>
+          <tr v-for="result in story.results" :key="result.scenario">
+            <th scope="row">{{ result.scenario }}</th>
+            <td>{{ result.outcome }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <nav class="flex flex-wrap justify-between gap-2">
         <a
           v-if="project.demo?.source"
           :href="project.demo.source"
           target="_blank"
           rel="noopener noreferrer"
-          >GitHub ↗</a
+          >{{ t("Source on GitHub", "Broncode op GitHub") }} ↗</a
         >
         <a
           v-if="project.demo?.live"
@@ -177,10 +177,85 @@ useHead({
           rel="noopener noreferrer"
           >Demo ↗</a
         >
-        <NuxtLink to="/projects/"
-          >« {{ t("All projects", "Alle projecten") }}</NuxtLink
+        <a
+          :href="
+            'mailto:damhen80@gmail.com?subject=' +
+            encodeURIComponent(
+              t('Question about ', 'Vraag over ') + project.title,
+            )
+          "
+          >{{ t("Ask about", "Vraag over") }} {{ project.title }} »</a
         >
-      </div></RetroPanel
-    >
-  </div>
+      </nav>
+    </div>
+  </article>
 </template>
+<style scoped>
+.story {
+  background: var(--paper);
+  border: 1px solid #061632;
+  line-height: 1.55;
+}
+.story header a {
+  color: white;
+}
+.story .copy h2 {
+  font-size: 1.9em;
+}
+.story .copy h3 {
+  margin-top: 1.25em;
+  font-size: 1.25em;
+}
+.lead {
+  font-size: 1.08em;
+}
+figure {
+  background: #d6e2ef;
+  border: 1px solid #879bb7;
+  padding: 8px;
+}
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 12px;
+}
+figcaption span {
+  flex: 1 1 155px;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+button {
+  border: 2px outset #c5d3e2;
+  background: var(--paper);
+  padding: 3px 8px;
+}
+button:active {
+  border-style: inset;
+}
+table {
+  width: 100%;
+  font-size: 0.94em;
+}
+th,
+td,
+caption {
+  padding: 7px;
+  border: 1px solid #879bb7;
+  text-align: left;
+}
+caption {
+  background: var(--ink);
+  color: white;
+}
+.story nav {
+  margin-top: 18px;
+  border-top: 1px dotted #879bb7;
+  padding-top: 12px;
+}
+</style>

@@ -1,21 +1,12 @@
 <script setup lang="ts">
-import { projectEntries as entries } from "~/constants/projects";
+const { describe } = useProjectText();
 const { t } = useRetro();
 const { data: projects } = await useAsyncData("retro-directory", () =>
   queryCollection("projects").select("title", "path", "description").all(),
 );
 const rows = computed(() =>
   (projects.value ?? [])
-    .map((project) => {
-      const entry = entries.find((e) => e[0] === project.title);
-      return {
-        ...project,
-        order: entry ? entries.indexOf(entry) : entries.length,
-        initials: entry?.[1] ?? project.title.slice(0, 2),
-        color: entry?.[2] ?? "#1954a3",
-        summary: entry ? t(entry[3], entry[4]) : project.description,
-      };
-    })
+    .map((project) => ({ ...project, ...describe(project) }))
     .sort((a, b) => a.order - b.order),
 );
 </script>
