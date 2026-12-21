@@ -15,7 +15,7 @@ const rows = computed(() =>
     <article v-for="row in rows" :key="row.path">
       <span :style="{ backgroundColor: row.color }">{{ row.initials }}</span>
       <div>
-        <NuxtLink :to="row.path + '/'">{{ row.title }}</NuxtLink
+        <NuxtLinkLocale :to="row.path + '/'">{{ row.title }}</NuxtLinkLocale
         >{{ row.summary }}
       </div>
     </article></RetroPanel

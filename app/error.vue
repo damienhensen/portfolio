@@ -2,6 +2,7 @@
 import type { NuxtError } from "#app";
 
 const props = defineProps<{ error: NuxtError }>();
+const localePath = useLocalePath();
 const { t } = useRetro();
 const missing = computed(() => props.error.statusCode === 404);
 const heading = computed(() =>
@@ -43,12 +44,12 @@ useSeoMeta({
           }}
         </p>
         <div class="actions">
-          <a class="bar" href="/">{{ t("Back to home", "Terug naar home") }}</a>
-          <a class="bar secondary" href="/projects/">{{ t("Browse projects", "Bekijk projecten") }}</a>
+          <a class="bar" :href="localePath('/')">{{ t("Back to home", "Terug naar home") }}</a>
+          <a class="bar secondary" :href="localePath('/projects/')">{{ t("Browse projects", "Bekijk projecten") }}</a>
         </div>
         <div class="report">
           {{ missing ? t("Found a broken link on this site?", "Een kapotte link gevonden op deze site?") : t("Still having trouble?", "Blijft het probleem zich voordoen?") }}
-          <a href="/contact/">{{ t("Let me know", "Laat het me weten") }} <RetroArrow icon="next" /></a>
+          <a :href="localePath('/contact/')">{{ t("Let me know", "Laat het me weten") }} <RetroArrow icon="next" /></a>
         </div>
       </div>
     </RetroPanel>

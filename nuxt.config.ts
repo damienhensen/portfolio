@@ -4,10 +4,22 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   modules: [
     "@nuxt/content",
+    "@nuxtjs/i18n",
     "@nuxt/fonts",
     "@nuxt/icon",
     "@nuxt/image",
   ],
+  i18n: {
+    locales: [
+      { code: "nl", language: "nl-NL" },
+      { code: "en", language: "en-GB" },
+    ],
+    defaultLocale: "nl",
+    strategy: "prefix_except_default",
+    trailingSlash: true,
+    detectBrowserLanguage: false,
+    baseUrl: "https://damienhensen.nl",
+  },
   devtools: { enabled: false },
   compatibilityDate: "2024-04-03",
 

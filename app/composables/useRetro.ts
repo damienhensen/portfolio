@@ -1,5 +1,6 @@
 export function useRetro() {
-  const nl = useState("retro-nl", () => true);
+  const { locale } = useI18n();
+  const nl = computed(() => locale.value === "nl");
   const skin = useState("retro-skin", () => "blue");
   const t = (en: string, dutch: string) => (nl.value ? dutch : en);
   const menu = computed(

@@ -1,19 +1,5 @@
 <script setup lang="ts">
 const { nl, skin, t } = useRetro();
-onMounted(() => {
-  try {
-    nl.value = localStorage.getItem("retro-language") !== "en";
-  } catch {
-    /* Storage can be disabled. Keep the session preference. */
-  }
-});
-watch(nl, (value) => {
-  try {
-    localStorage.setItem("retro-language", value ? "nl" : "en");
-  } catch {
-    /* Keep the in-memory selection. */
-  }
-});
 const center = ref<HTMLElement>();
 useHead(() => ({
   htmlAttrs: { lang: nl.value ? "nl" : "en", class: "retro-page" },

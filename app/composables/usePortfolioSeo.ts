@@ -33,7 +33,12 @@ type PageMeta = {
 
 export function usePortfolioSeo(getPage: () => PageMeta) {
   const { nl } = useRetro();
-  const url = origin + useRoute().path.replace(/\/?$/, "/");
+  const route = useRoute();
+  const localePath = useLocalePath();
+  const path = route.path.replace(/^\/en(?=\/)/, "");
+  const dutch = origin + localePath(path, "nl");
+  const english = origin + localePath(path, "en");
+  const url = origin + route.path;
   const page = computed(getPage);
   const image = computed(() =>
     page.value.image ? origin + page.value.image.src : author.image,
@@ -78,7 +83,7 @@ export function usePortfolioSeo(getPage: () => PageMeta) {
       url,
       image: image.value,
       inLanguage: nl.value ? "nl" : "en",
-      author,
+      author: { ...author, url: origin + localePath("/about/") },
       ...(type === "ProfilePage" && { mainEntity: author }),
       ...(type === "BlogPosting" && {
         headline: title.replace(/ \| Damien Hensen$/, ""),
@@ -90,7 +95,12 @@ export function usePortfolioSeo(getPage: () => PageMeta) {
       keywords: tags,
     };
     return {
-      link: [{ rel: "canonical", href: url }],
+      link: [
+        { rel: "canonical", href: url },
+        { rel: "alternate", hreflang: "nl", href: dutch },
+        { rel: "alternate", hreflang: "en", href: english },
+        { rel: "alternate", hreflang: "x-default", href: dutch },
+      ],
       script: [
         {
           key: "portfolio-schema",

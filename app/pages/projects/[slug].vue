@@ -4,11 +4,7 @@ const { t } = useRetro();
 const route = useRoute();
 
 // Project data
-const contentPath = computed(() =>
-  route.path !== "/" && route.path.endsWith("/")
-    ? route.path.slice(0, -1)
-    : route.path,
-);
+const contentPath = computed(() => "/projects/" + route.params.slug);
 
 const { data: project } = await useAsyncData(
   `project-${contentPath.value}`,
@@ -58,9 +54,9 @@ usePortfolioSeo(() => {
 <template>
   <article v-if="project" class="story">
     <header class="bar flex items-center justify-between gap-2 px-3 py-1">
-      <NuxtLink to="/projects/">
+      <NuxtLinkLocale to="/projects/">
         <RetroArrow icon="back" /> {{ t("All projects", "Alle projecten") }}
-      </NuxtLink>
+      </NuxtLinkLocale>
       <span>
         {{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}
       </span>

@@ -52,8 +52,8 @@ const { data: projects } = await useAsyncData("contact-repos", () =>
           )
         }}
       </p>
-      <NuxtLink to="/projects/"
-        >{{ t("Browse projects", "Bekijk de projecten") }} <RetroArrow icon="next" /></NuxtLink
+      <NuxtLinkLocale to="/projects/"
+        >{{ t("Browse projects", "Bekijk de projecten") }} <RetroArrow icon="next" /></NuxtLinkLocale
       >
     </div></RetroPanel
   >

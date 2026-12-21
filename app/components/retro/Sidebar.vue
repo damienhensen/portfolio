@@ -8,9 +8,9 @@ const { data: count } = await useAsyncData("project-count", () =>
   <aside>
     <RetroPanel :title="t('Site menu', 'Sitemenu')">
       <nav>
-        <NuxtLink v-for="[label, url] in menu" :key="url" :to="url"
+        <NuxtLinkLocale v-for="[label, url] in menu" :key="url" :to="url"
           ><RetroArrow icon="next" /> {{ label }}
-          {{ url === "/projects/" ? "(" + count + ")" : "" }}</NuxtLink
+          {{ url === "/projects/" ? "(" + count + ")" : "" }}</NuxtLinkLocale
         ><a href="/rss.xml"><RetroArrow icon="next" /> RSS feed</a>
       </nav>
     </RetroPanel>

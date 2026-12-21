@@ -2,7 +2,7 @@
 const props = defineProps<{ section: readonly [string, string] }>();
 const { t } = useRetro();
 const route = useRoute();
-const path = route.path.replace(/\/$/, "");
+const path = route.path.replace(/^\/en(?=\/)/, "").replace(/\/$/, "");
 const detail = path !== props.section[1].replace(/\/$/, "");
 const { data: titles } = await useAsyncData("breadcrumb-" + path, async () => {
   if (!detail) return { en: "", nl: "" };
@@ -42,9 +42,9 @@ const crumbs = computed(() => {
         class="flex items-center"
       >
         <RetroArrow :icon="i ? 'step' : 'next'" class="mr-1" />
-        <NuxtLink v-if="i < crumbs.length - 1" :to="url" class="mr-1">{{
+        <NuxtLinkLocale v-if="i < crumbs.length - 1" :to="url" class="mr-1">{{
           label
-        }}</NuxtLink>
+        }}</NuxtLinkLocale>
         <span
           v-else
           aria-current="page"

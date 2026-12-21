@@ -4,11 +4,7 @@ const { t, nl } = useRetro();
 const route = useRoute();
 
 // Blog data
-const contentPath = computed(() =>
-  route.path !== "/" && route.path.endsWith("/")
-    ? route.path.slice(0, -1)
-    : route.path,
-);
+const contentPath = computed(() => "/blog/" + route.params.slug);
 
 const { data: original } = await useAsyncData(`blog-${contentPath.value}`, () =>
   queryCollection("blog").path(contentPath.value).first(),
@@ -91,8 +87,8 @@ const sections = computed(() => {
           class="article-text"
         /></div
     ></RetroPanel>
-    <NuxtLink class="panel copy" to="/blog/"
-      ><RetroArrow icon="back" /> {{ t("Back to weblog", "Terug naar de weblog") }}</NuxtLink
+    <NuxtLinkLocale class="panel copy" to="/blog/"
+      ><RetroArrow icon="back" /> {{ t("Back to weblog", "Terug naar de weblog") }}</NuxtLinkLocale
     >
   </article>
 </template>

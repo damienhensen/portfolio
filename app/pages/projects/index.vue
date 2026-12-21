@@ -52,10 +52,10 @@ const rows = computed(() =>
         {{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}
       </small>
       <h2>
-        <NuxtLink :to="project.path + '/'">{{ project.title }}</NuxtLink>
+        <NuxtLinkLocale :to="project.path + '/'">{{ project.title }}</NuxtLinkLocale>
       </h2>
       <p>{{ summary }}</p>
-      <NuxtLink
+      <NuxtLinkLocale
         v-if="project.cover?.src"
         class="block"
         :to="project.path + '/'"
@@ -65,7 +65,7 @@ const rows = computed(() =>
           :src="project.cover.src"
           :alt="caption(project.cover)"
         />
-      </NuxtLink>
+      </NuxtLinkLocale>
       <small>{{ project.tags.join(" · ") }}</small>
     </article>
   </RetroPanel>

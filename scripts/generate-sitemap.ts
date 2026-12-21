@@ -57,6 +57,9 @@ await Promise.all([
 ]);
 
 const uniqueRoutes = [...new Map(routes.map((r) => [r.loc, r])).values()];
+for (const route of [...uniqueRoutes]) {
+  uniqueRoutes.push({ ...route, loc: "/en" + route.loc });
+}
 uniqueRoutes.sort((a, b) => a.loc.localeCompare(b.loc));
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

@@ -43,14 +43,14 @@ const archive = computed(() => {
           {{ latest.date.slice(0, 10) }} / {{ latest.tags.join(", ") }}
         </small>
         <h3>
-          <NuxtLink :to="latest.path + '/'">
+          <NuxtLinkLocale :to="latest.path + '/'">
             {{ blogText(latest).title }}
-          </NuxtLink>
+          </NuxtLinkLocale>
         </h3>
         <p>{{ blogText(latest).description }}</p>
-        <NuxtLink :to="latest.path + '/'">
+        <NuxtLinkLocale :to="latest.path + '/'">
           {{ t("Read full entry", "Lees het hele artikel") }} <RetroArrow icon="next" />
-        </NuxtLink>
+        </NuxtLinkLocale>
       </template>
     </div>
   </RetroPanel>
@@ -61,7 +61,7 @@ const archive = computed(() => {
   >
     <div class="copy" v-for="post in entries" :key="post.path">
       <small>{{ post.date.slice(0, 10) }}</small>
-      <NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
+      <NuxtLinkLocale :to="post.path + '/'">{{ blogText(post).title }}</NuxtLinkLocale>
     </div>
   </RetroPanel>
   <RetroPanel :title="t('Subscribe', 'Abonneren')">

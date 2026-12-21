@@ -1,11 +1,15 @@
 <script setup lang="ts">
-const { nl, t, menu } = useRetro();
+const { t, menu } = useRetro();
 const route = useRoute();
 const error = useError();
+const switchLocalePath = useSwitchLocalePath();
+const localePath = useLocalePath();
+const languages = ["nl", "en"] as const;
+const currentPath = computed(() => route.path.replace(/^\/en(?=\/)/, ""));
 const section = computed(() =>
   menu.value.find(
     ([, path]) =>
-      route.path === path || (path !== "/" && route.path.startsWith(path)),
+      currentPath.value === path || (path !== "/" && currentPath.value.startsWith(path)),
   ),
 );
 const today = useState("retro-date", () => Date.now());
@@ -23,7 +27,7 @@ onMounted(() => {
       </strong>
     </div>
     <nav class="flex">
-      <NuxtLink
+      <NuxtLinkLocale
         v-for="[label, url] in menu"
         :key="url"
         :to="url"
@@ -31,12 +35,12 @@ onMounted(() => {
         class="bar flex-1"
       >
         {{ label }}
-      </NuxtLink>
+      </NuxtLinkLocale>
     </nav>
     <div class="strip flex items-center gap-3">
       <nav v-if="error" class="mr-auto flex items-center gap-1" :aria-label="t('Breadcrumbs', 'Kruimelpad')">
         <RetroArrow icon="next" />
-        <a href="/">Home</a>
+        <a :href="localePath('/')">Home</a>
         <RetroArrow icon="step" />
         <b aria-current="page">{{ error.statusCode }}</b>
       </nav>
@@ -49,15 +53,18 @@ onMounted(() => {
           })
         }}
       </time>
-      <div class="shrink-0">
-        <button
-          v-for="lang in ['NL', 'EN']"
+      <div class="flex shrink-0">
+        <NuxtLink
+          v-for="lang in languages"
           :key="lang"
-          :aria-pressed="nl === (lang === 'NL')"
-          @click="nl = lang === 'NL'"
+          class="language"
+          :to="switchLocalePath(lang) || localePath('/', lang)"
+          :hreflang="lang"
+          :lang="lang"
+          :aria-label="lang === 'nl' ? 'Nederlands' : 'English'"
         >
-          {{ lang }}
-        </button>
+          {{ lang.toUpperCase() }}
+        </NuxtLink>
       </div>
     </div>
   </header>
@@ -115,12 +122,17 @@ nav a.router-link-exact-active {
   font-size: 11px;
   height: 23px;
 }
-button {
+.strip a.language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #172d49;
   width: 44px;
   background: #ccd8e7;
   border: 1px solid #829aba;
 }
-button[aria-pressed="true"] {
+.strip a.language.router-link-exact-active {
   background: var(--ink);
   color: white;
 }

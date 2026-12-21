@@ -38,7 +38,7 @@ const { data: post } = await useAsyncData("retro-post", () =>
         }}
         / {{ post.tags?.[0] }}
       </small>
-      <NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
+      <NuxtLinkLocale :to="post.path + '/'">{{ blogText(post).title }}</NuxtLinkLocale>
       {{ blogText(post).description }}
     </div>
   </RetroPanel>
@@ -52,12 +52,12 @@ const { data: post } = await useAsyncData("retro-post", () =>
           )
         }}
       </p>
-      <NuxtLink to="/about/">
+      <NuxtLinkLocale to="/about/">
         {{
           t("My journey and work history", "Mijn achtergrond en werkervaring")
         }}
         <RetroArrow icon="next" />
-      </NuxtLink>
+      </NuxtLinkLocale>
     </div>
   </RetroPanel>
   <RetroPanel :title="t('Experience', 'Ervaring')">
