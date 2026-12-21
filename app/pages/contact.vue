@@ -32,7 +32,7 @@ const { data: projects } = await useAsyncData("contact-repos", () =>
       <small class="border bg-white p-2"
         >{{ t("TO", "AAN") }}: damhen80@gmail.com</small
       >
-      <a href="mailto:damhen80@gmail.com"
+      <a class="block w-fit" href="mailto:damhen80@gmail.com"
         >{{ t("Open email client", "Open je mailprogramma") }} »</a
       >
     </div></RetroPanel
