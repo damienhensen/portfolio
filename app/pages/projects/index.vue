@@ -29,7 +29,6 @@ useSeoMeta({
 });
 
 // Projects data
-const activeTags = ref<string[]>([]);
 
 const { data: projects } = await useAsyncData("projects", () =>
   queryCollection("projects")
@@ -37,22 +36,7 @@ const { data: projects } = await useAsyncData("projects", () =>
     .all(),
 );
 
-const tags = computed(() => {
-  const allTags =
-    projects.value?.flatMap((project) => project.tags ?? []) ?? [];
-  return [...new Set(allTags)].sort();
-});
-
-const filteredProjects = computed(() => {
-  const all = projects.value ?? [];
-
-  if (!activeTags.value.length) return all;
-
-  return all.filter((project) =>
-    project.tags?.some((tag) => activeTags.value.includes(tag)),
-  );
-});
-
+const { tags, activeTags, filtered: filteredProjects } = useTagFilter(projects);
 const { describe, projectType } = useProjectText();
 const rows = computed(() =>
   filteredProjects.value
@@ -78,20 +62,25 @@ const rows = computed(() =>
       v-for="{ project, summary, caption } in rows"
       :key="project.path"
     >
-      <small
-        >{{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}</small
-      >
+      <small>
+        {{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}
+      </small>
       <h2>
         <NuxtLink :to="project.path + '/'">{{ project.title }}</NuxtLink>
       </h2>
       <p>{{ summary }}</p>
-      <NuxtLink v-if="project.cover?.src" class="block" :to="project.path + '/'"
-        ><img
+      <NuxtLink
+        v-if="project.cover?.src"
+        class="block"
+        :to="project.path + '/'"
+      >
+        <img
           loading="lazy"
           :src="project.cover.src"
           :alt="caption(project.cover)"
-      /></NuxtLink>
+        />
+      </NuxtLink>
       <small>{{ project.tags.join(" · ") }}</small>
-    </article></RetroPanel
-  >
+    </article>
+  </RetroPanel>
 </template>

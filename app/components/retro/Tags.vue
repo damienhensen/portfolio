@@ -2,6 +2,12 @@
 defineProps<{ tags: string[] }>();
 const selected = defineModel<string[]>({ required: true });
 const { t } = useRetro();
+function toggle(tag: string) {
+  const tags = selected.value;
+  selected.value = tags.includes(tag)
+    ? tags.filter((item) => item !== tag)
+    : [...tags, tag];
+}
 </script>
 <template>
   <div class="flex flex-wrap gap-1">
@@ -12,11 +18,7 @@ const { t } = useRetro();
       v-for="tag in tags"
       :key="tag"
       :aria-pressed="selected.includes(tag)"
-      @click="
-        selected = selected.includes(tag)
-          ? selected.filter((v) => v !== tag)
-          : [...selected, tag]
-      "
+      @click="toggle(tag)"
     >
       {{ tag }}
     </button>

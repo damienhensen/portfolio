@@ -26,30 +26,25 @@ useSeoMeta({
 });
 
 // Blog data
-const activeTags = ref<string[]>([]);
 
 const { data: posts } = await useAsyncData("blog-posts", () =>
-  queryCollection("blog").order("date", "DESC").all(),
+  queryCollection("blog")
+    .select("path", "title", "description", "date", "tags")
+    .order("date", "DESC")
+    .all(),
 );
 
-const tags = computed(() => {
-  const allTags = posts.value?.flatMap((post) => post.tags ?? []) ?? [];
-  return [...new Set(allTags)].sort();
-});
-
-const filteredPosts = computed(() => {
-  const all = posts.value ?? [];
-
-  if (!activeTags.value.length) return all;
-
-  return all.filter((post) =>
-    post.tags?.some((tag) => activeTags.value.includes(tag)),
-  );
-});
+const { tags, activeTags, filtered: filteredPosts } = useTagFilter(posts);
 const latest = computed(() => filteredPosts.value[0]);
-const years = computed(() => [
-  ...new Set(filteredPosts.value.map((p) => p.date.slice(0, 4))),
-]);
+const archive = computed(() => {
+  const groups = new Map<string, typeof filteredPosts.value>();
+  for (const post of filteredPosts.value) {
+    const year = post.date.slice(0, 4);
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year)!.push(post);
+  }
+  return groups;
+});
 </script>
 <template>
   <RetroPanel :title="t('Weblog / Latest entry', 'Weblog / Laatste bericht')">
@@ -57,37 +52,33 @@ const years = computed(() => [
       <h2>{{ t("What I’m working on", "Waar ik aan werk") }}</h2>
       <RetroTags v-model="activeTags" :tags="tags" />
       <template v-if="latest">
-        <small
-          >{{ latest.date.slice(0, 10) }} / {{ latest.tags.join(", ") }}</small
-        >
+        <small>
+          {{ latest.date.slice(0, 10) }} / {{ latest.tags.join(", ") }}
+        </small>
         <h3>
-          <NuxtLink :to="latest.path + '/'">{{
-            blogText(latest).title
-          }}</NuxtLink>
+          <NuxtLink :to="latest.path + '/'">
+            {{ blogText(latest).title }}
+          </NuxtLink>
         </h3>
         <p>{{ blogText(latest).description }}</p>
-        <NuxtLink :to="latest.path + '/'"
-          >{{ t("Read full entry", "Lees het hele artikel") }} »</NuxtLink
-        ></template
-      >
-    </div></RetroPanel
-  >
+        <NuxtLink :to="latest.path + '/'">
+          {{ t("Read full entry", "Lees het hele artikel") }} »
+        </NuxtLink>
+      </template>
+    </div>
+  </RetroPanel>
   <RetroPanel
-    v-for="year in years"
+    v-for="[year, entries] in archive"
     :key="year"
     :title="t('Archive', 'Archief') + ' / ' + year"
   >
-    <div
-      class="copy"
-      v-for="post in filteredPosts.filter((p) => p.date.startsWith(year))"
-      :key="post.path"
-    >
-      <small>{{ post.date.slice(0, 10) }}</small
-      ><NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
-    </div></RetroPanel
-  >
-  <RetroPanel :title="t('Subscribe', 'Abonneren')"
-    ><div class="copy">
+    <div class="copy" v-for="post in entries" :key="post.path">
+      <small>{{ post.date.slice(0, 10) }}</small>
+      <NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
+    </div>
+  </RetroPanel>
+  <RetroPanel :title="t('Subscribe', 'Abonneren')">
+    <div class="copy">
       <p>
         {{
           t(
@@ -97,6 +88,6 @@ const years = computed(() => [
         }}
       </p>
       <a href="/rss.xml">https://damienhensen.nl/rss.xml</a>
-    </div></RetroPanel
-  >
+    </div>
+  </RetroPanel>
 </template>
