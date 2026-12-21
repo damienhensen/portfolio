@@ -21,6 +21,7 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
+      { name: "Audiowide", weights: [400] },
       {
         name: "Geist",
         weights: [400, 500, 600, 700],
