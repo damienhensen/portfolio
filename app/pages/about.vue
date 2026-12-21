@@ -72,10 +72,10 @@ const milestones = [
     <div class="copy" v-for="job in experiences" :key="job.start">
       <h3>{{ job.company }}</h3>
       <small
-        >{{ job.role }} / {{ job.start }} –
+        >{{ t(job.role, job.roleNl) }} / {{ job.start }} –
         {{ job.end === "Present" ? t("Present", "heden") : job.end }}</small
       >
-      <p lang="en">{{ job.description }}</p>
+      <p>{{ t(job.description, job.descriptionNl) }}</p>
     </div>
   </RetroPanel>
 </template>

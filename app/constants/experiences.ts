@@ -1,9 +1,15 @@
 import type { Experience } from "~/types/Experience";
 
-export const experiences: Experience[] = [
+export const experiences: (Experience & {
+  roleNl: string;
+  descriptionNl: string;
+})[] = [
   {
     company: "Hensen Technologies",
     role: "Owner",
+    roleNl: "Eigenaar",
+    descriptionNl:
+      "Ik ben Hensen Technologies begonnen voor het onderhoud en de verdere ontwikkeling van bestaande Laravel-applicaties.",
     start: "Aug 2026",
     end: "Present",
     description:
@@ -12,6 +18,9 @@ export const experiences: Experience[] = [
   {
     company: "Sogeti",
     role: "Cloud & Development Graduation Intern",
+    roleNl: "Afstudeerstagiair Cloud & Development",
+    descriptionNl:
+      "Bij Sogeti vergelijk ik twee manieren om Java-microservices uit te rollen. Met k6 meet ik op AWS hoe snel de applicatie reageert en hoeveel geheugen en CPU ze gebruikt, met en zonder containers.",
     start: "Sep 2026",
     end: "Present",
     description:
@@ -20,6 +29,9 @@ export const experiences: Experience[] = [
   {
     company: "80s Interactive",
     role: "Full-stack Developer",
+    roleNl: "Fullstackontwikkelaar",
+    descriptionNl:
+      "Naast mijn studie bouwde ik webapps met Laravel en Nuxt en koppelde ik onder meer Exact Online. Ik beheerde ook PHP-servers, GitLab-pipelines en webshops in Magento en WordPress.",
     start: "Sep 2022",
     end: "Feb 2026",
     description:
@@ -28,6 +40,9 @@ export const experiences: Experience[] = [
   {
     company: "80s Interactive",
     role: "Cloud & DevOps Intern",
+    roleNl: "Stagiair Cloud & DevOps",
+    descriptionNl:
+      "Met Ansible automatiseerde ik de inrichting van Linux-servers op DigitalOcean. Via GitLab CI/CD kon ik wijzigingen in PHP-versies, gebruikers en certificaten op meerdere servers doorvoeren.",
     start: "Feb 2024",
     end: "Jul 2024",
     description:
@@ -36,6 +51,9 @@ export const experiences: Experience[] = [
   {
     company: "Brick Zero",
     role: "Front-end Developer Intern",
+    roleNl: "Stagiair frontendontwikkeling",
+    descriptionNl:
+      "Ik werkte ontwerpen uit in HTML, CSS en JavaScript en onderhield WordPress-sites en webshops.",
     start: "Sep 2020",
     end: "Feb 2021",
     description:
@@ -44,6 +62,9 @@ export const experiences: Experience[] = [
   {
     company: "80s Interactive",
     role: "Full-stack Developer Intern",
+    roleNl: "Stagiair fullstackontwikkeling",
+    descriptionNl:
+      "Ik bouwde een websitebouwer met Laravel en gebruikte jQuery voor de interactieve onderdelen van de editor.",
     start: "Feb 2020",
     end: "Jul 2020",
     description:
