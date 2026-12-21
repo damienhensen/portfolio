@@ -50,13 +50,6 @@ const images = computed(() => {
       ? [item.cover]
       : [];
 });
-const current = ref(0);
-const image = computed(() => images.value[current.value]);
-function step(delta: number) {
-  current.value =
-    (current.value + delta + images.value.length) % images.value.length;
-}
-
 useSeoMeta({
   title: `${project.value?.title} | Damien Hensen`,
   description: () => story.value.summary,
@@ -101,45 +94,22 @@ useHead({
 <template>
   <article v-if="project" class="story">
     <header class="bar flex items-center justify-between gap-2 px-3 py-1">
-      <NuxtLink to="/projects/"
-        >« {{ t("All projects", "Alle projecten") }}</NuxtLink
-      >
-      <span
-        >{{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}</span
-      >
+      <NuxtLink to="/projects/">
+        « {{ t("All projects", "Alle projecten") }}
+      </NuxtLink>
+      <span>
+        {{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}
+      </span>
     </header>
     <div class="copy">
       <h2>{{ project.title }}</h2>
       <small>{{ project.tags.join(" · ") }}</small>
       <p class="lead">{{ story.summary }}</p>
-      <figure v-if="image">
-        <a
-          :href="image.src"
-          target="_blank"
-          rel="noopener noreferrer"
-          :title="t('Open full size', 'Open op ware grootte')"
-        >
-          <img :src="image.src" :alt="story.caption(image)" />
-        </a>
-        <figcaption>
-          <div v-if="images.length > 1" class="controls">
-            <button
-              :aria-label="t('Previous image', 'Vorige afbeelding')"
-              @click="step(-1)"
-            >
-              ◀
-            </button>
-            {{ current + 1 }} / {{ images.length }}
-            <button
-              :aria-label="t('Next image', 'Volgende afbeelding')"
-              @click="step(1)"
-            >
-              ▶
-            </button>
-          </div>
-          <span aria-live="polite">{{ story.caption(image) }}</span>
-        </figcaption>
-      </figure>
+      <RetroGallery
+        v-if="images.length"
+        :images="images"
+        :caption="story.caption"
+      />
       <h3 v-if="story.paragraphs.length">
         {{ t("About this project", "Over dit project") }}
       </h3>
@@ -168,15 +138,17 @@ useHead({
           :href="project.demo.source"
           target="_blank"
           rel="noopener noreferrer"
-          >{{ t("Source on GitHub", "Broncode op GitHub") }} ↗</a
         >
+          {{ t("Source on GitHub", "Broncode op GitHub") }} ↗
+        </a>
         <a
           v-if="project.demo?.live"
           :href="project.demo.live"
           target="_blank"
           rel="noopener noreferrer"
-          >Demo ↗</a
         >
+          Demo ↗
+        </a>
         <a
           :href="
             'mailto:damhen80@gmail.com?subject=' +
@@ -184,8 +156,9 @@ useHead({
               t('Question about ', 'Vraag over ') + project.title,
             )
           "
-          >{{ t("Ask about", "Vraag over") }} {{ project.title }} »</a
         >
+          {{ t("Ask about", "Vraag over") }} {{ project.title }} »
+        </a>
       </nav>
     </div>
   </article>
@@ -208,35 +181,6 @@ useHead({
 }
 .lead {
   font-size: 1.08em;
-}
-figure {
-  background: #d6e2ef;
-  border: 1px solid #879bb7;
-  padding: 8px;
-}
-figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-top: 8px;
-  font-size: 12px;
-}
-figcaption span {
-  flex: 1 1 155px;
-}
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-button {
-  border: 2px outset #c5d3e2;
-  background: var(--paper);
-  padding: 3px 8px;
-}
-button:active {
-  border-style: inset;
 }
 table {
   width: 100%;
