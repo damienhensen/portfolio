@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: "retro" });
+const { t } = useRetro();
 const route = useRoute();
 
 useHead({
@@ -43,12 +45,55 @@ const filteredPosts = computed(() => {
     post.tags?.some((tag) => activeTags.value.includes(tag)),
   );
 });
+const latest = computed(() => filteredPosts.value[0]);
+const years = computed(() => [
+  ...new Set(filteredPosts.value.map((p) => p.date.slice(0, 4))),
+]);
 </script>
-
 <template>
-  <BlogsHero />
-  <Filters v-model:activeTags="activeTags" :tags="tags" />
-  <BlogsList :posts="filteredPosts" />
-  <AboutMe />
-  <ContactCTA />
+  <RetroPanel :title="t('Weblog / Latest entry', 'Weblog / Laatste bericht')">
+    <div class="copy">
+      <h2>{{ t("Notes from my desk", "Vanachter mijn bureau") }}</h2>
+      <RetroTags v-model="activeTags" :tags="tags" />
+      <template v-if="latest">
+        <small
+          >{{ latest.date.slice(0, 10) }} / {{ latest.tags.join(", ") }}</small
+        >
+        <h3>
+          <NuxtLink :to="latest.path + '/'">{{ latest.title }}</NuxtLink>
+        </h3>
+        <p lang="en">{{ latest.description }}</p>
+        <NuxtLink :to="latest.path + '/'"
+          >{{ t("Read full entry", "Lees het hele artikel") }} »</NuxtLink
+        ></template
+      >
+    </div></RetroPanel
+  >
+  <RetroPanel
+    v-for="year in years"
+    :key="year"
+    :title="t('Archive', 'Archief') + ' / ' + year"
+  >
+    <div
+      class="copy"
+      v-for="post in filteredPosts.filter((p) => p.date.startsWith(year))"
+      :key="post.path"
+    >
+      <small>{{ post.date.slice(0, 10) }}</small
+      ><NuxtLink :to="post.path + '/'">{{ post.title }}</NuxtLink>
+    </div></RetroPanel
+  >
+  <RetroPanel :title="t('Subscribe', 'Abonneren')"
+    ><div class="copy">
+      <p>
+        {{
+          t(
+            "Follow new posts in your feed reader.",
+            "Volg nieuwe berichten met je RSS-lezer.",
+          )
+        }}
+      </p>
+      <a href="/rss.xml">https://damienhensen.nl/rss.xml</a>
+    </div></RetroPanel
+  >
 </template>
