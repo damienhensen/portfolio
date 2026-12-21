@@ -9,9 +9,9 @@ const { data: count } = await useAsyncData("project-count", () =>
     <RetroPanel :title="t('Site menu', 'Sitemenu')">
       <nav>
         <NuxtLink v-for="[label, url] in menu" :key="url" :to="url"
-          >» {{ label }}
+          ><RetroArrow icon="next" /> {{ label }}
           {{ url === "/projects/" ? "(" + count + ")" : "" }}</NuxtLink
-        ><a href="/rss.xml">» RSS feed</a>
+        ><a href="/rss.xml"><RetroArrow icon="next" /> RSS feed</a>
       </nav>
     </RetroPanel>
     <RetroPanel title="Toolbox">
@@ -38,7 +38,7 @@ const { data: count } = await useAsyncData("project-count", () =>
             green: t('Matrix green', 'Matrixgroen'),
           }"
           :key="value"
-          ><input v-model="skin" type="radio" :value="value" />
+          ><input v-model="skin" name="skin" type="radio" :value="value" />
           {{ label }}</label
         >
       </fieldset></RetroPanel

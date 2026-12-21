@@ -95,7 +95,7 @@ useHead({
   <article v-if="project" class="story">
     <header class="bar flex items-center justify-between gap-2 px-3 py-1">
       <NuxtLink to="/projects/">
-        « {{ t("All projects", "Alle projecten") }}
+        <RetroArrow icon="back" /> {{ t("All projects", "Alle projecten") }}
       </NuxtLink>
       <span>
         {{ projectType(project.type) }} · {{ project.date.slice(0, 4) }}
@@ -139,7 +139,7 @@ useHead({
           target="_blank"
           rel="noopener noreferrer"
         >
-          {{ t("Source on GitHub", "Broncode op GitHub") }} ↗
+          {{ t("Source on GitHub", "Broncode op GitHub") }} <RetroArrow icon="external" />
         </a>
         <a
           v-if="project.demo?.live"
@@ -147,7 +147,7 @@ useHead({
           target="_blank"
           rel="noopener noreferrer"
         >
-          Demo ↗
+          Demo <RetroArrow icon="external" />
         </a>
         <a
           :href="
@@ -157,7 +157,7 @@ useHead({
             )
           "
         >
-          {{ t("Ask about", "Vraag over") }} {{ project.title }} »
+          {{ t("Ask about", "Vraag over") }} {{ project.title }} <RetroArrow icon="next" />
         </a>
       </nav>
     </div>

@@ -10,12 +10,16 @@ export function useRetroPlayer() {
   const position = ref(0);
   const volume = ref(5);
   const playing = ref(false);
-  const eq = ref(true);
+  const bands = reactive<{ type: BiquadFilterType; frequency: number; gain: number }[]>([
+    { type: "lowshelf", frequency: 150, gain: 0 },
+    { type: "peaking", frequency: 1000, gain: 0 },
+    { type: "highshelf", frequency: 3500, gain: 3 },
+  ]);
   const { meter, bandCount, connectSpectrum } = useSpectrum(playing);
   let output: GainNode | undefined;
   let audio: HTMLAudioElement | undefined;
   let context: AudioContext | undefined;
-  let filter: BiquadFilterNode | undefined;
+
 
   function createPlayer() {
     const player = new Audio();
@@ -28,16 +32,22 @@ export function useRetroPlayer() {
 
     if (typeof AudioContext !== "undefined") {
       context = new AudioContext();
-      filter = context.createBiquadFilter();
-      filter.type = "highshelf";
-      filter.frequency.value = 3500;
-      filter.gain.value = eq.value ? 3 : 0;
+      let signal: AudioNode = context.createMediaElementSource(player);
+      for (const band of bands) {
+        const filter = context.createBiquadFilter();
+        filter.type = band.type;
+        filter.frequency.value = band.frequency;
+        filter.gain.value = band.gain;
+        signal = signal.connect(filter);
+        watch(() => band.gain, (gain) => {
+          filter.gain.setTargetAtTime(gain, filter.context.currentTime, 0.015);
+        });
+      }
       // Measure the EQ output before applying the listener's volume.
       output = context.createGain();
       output.gain.value = volume.value / 100;
-      context.createMediaElementSource(player).connect(filter);
-      connectSpectrum(context, filter);
-      filter.connect(output).connect(context.destination);
+      connectSpectrum(context, signal);
+      signal.connect(output).connect(context.destination);
     } else {
       player.volume = volume.value / 100;
     }
@@ -108,9 +118,6 @@ export function useRetroPlayer() {
     if (output) output.gain.value = v / 100;
     else if (audio) audio.volume = v / 100;
   });
-  watch(eq, (enabled) => {
-    if (filter) filter.gain.value = enabled ? 3 : 0;
-  });
   onUnmounted(() => {
     pause();
     if (audio) {
@@ -121,5 +128,5 @@ export function useRetroPlayer() {
     void context?.close();
   });
 
-  return { meter, bandCount, tracks, index, track, position, volume, playing, eq, play, pause, stop, select, seek };
+  return { meter, bandCount, tracks, index, track, position, volume, playing, bands, play, pause, stop, select, seek };
 }

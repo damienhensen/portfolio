@@ -56,7 +56,7 @@ const { data: post } = await useAsyncData("retro-post", () =>
         {{
           t("My journey and work history", "Mijn achtergrond en werkervaring")
         }}
-        »
+        <RetroArrow icon="next" />
       </NuxtLink>
     </div>
   </RetroPanel>

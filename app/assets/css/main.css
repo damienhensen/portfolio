@@ -20,3 +20,31 @@
   --font-heading: "Geist", sans-serif;
   --font-body: "Inter", sans-serif;
 }
+
+:root :is(a, button, summary, input):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #061632;
+}
+
+@media (max-width: 1024px), (any-pointer: coarse) {
+  :root :is(button, summary, input[type="range"], fieldset label, a[href]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  :root fieldset label,
+  :root a[href]:not(:where(p a, main li a)) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  :root :is(header, footer, aside div) a[href] {
+    justify-content: center;
+  }
+
+  :root footer a[href] {
+    display: inline-flex;
+  }
+}

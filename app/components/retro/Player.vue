@@ -8,14 +8,20 @@ const {
   volume,
   meter,
   bandCount,
-  eq,
+  bands,
   play,
   pause,
   stop,
   select,
   seek,
 } = useRetroPlayer();
-const playlist = ref(true);
+const panel = ref<"eq" | "playlist" | null>("playlist");
+function toggle(name: "eq" | "playlist") {
+  panel.value = panel.value === name ? null : name;
+}
+const labels = computed(() => [
+  t("Bass", "Laag"), t("Mid", "Midden"), t("Treble", "Hoog"),
+]);
 function onSeek(event: Event) {
   if (event.target instanceof HTMLInputElement)
     seek(event.target.valueAsNumber);
@@ -50,40 +56,58 @@ const clock = (n: number) =>
         :max="track.duration"
         @input="onSeek"
       />
-      <div class="flex gap-1">
+      <div class="transport flex gap-1">
         <button
           :aria-label="t('Previous', 'Vorige')"
           @click="select(index - 1)"
         >
-          |◀
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" class="mx-auto">
+            <path d="M2 2h2v12H2zM14 2v12L5 8z" />
+          </svg>
         </button>
-        <button :aria-label="t('Play', 'Afspelen')" @click="play">▶</button>
-        <button :aria-label="t('Pause', 'Pauzeren')" @click="pause">Ⅱ</button>
-        <button aria-label="Stop" @click="stop">■</button>
+        <button :aria-label="t('Play', 'Afspelen')" @click="play">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" class="mx-auto">
+            <path d="M4 2v12l10-6z" />
+          </svg>
+        </button>
+        <button :aria-label="t('Pause', 'Pauzeren')" @click="pause">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" class="mx-auto">
+            <path d="M3 2h4v12H3zM9 2h4v12H9z" />
+          </svg>
+        </button>
+        <button aria-label="Stop" @click="stop">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" class="mx-auto">
+            <path d="M3 3h10v10H3z" />
+          </svg>
+        </button>
         <button :aria-label="t('Next', 'Volgende')" @click="select(index + 1)">
-          ▶|
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" class="mx-auto">
+            <path d="M12 2h2v12h-2zM2 2v12l9-6z" />
+          </svg>
         </button>
       </div>
-      <div class="my-1 flex items-center gap-1">
+      <div class="settings my-1 flex items-center gap-1">
         <label>
           VOL
           <input
             v-model.number="volume"
+            aria-label="Volume"
+            :aria-valuetext="volume + '%'"
             type="range"
             class="w-16 align-middle"
           />
         </label>
         <button
-          :aria-pressed="eq"
-          :aria-label="t('Bright tone', 'Heldere klank')"
-          @click="eq = !eq"
+          :aria-expanded="panel === 'eq'"
+          aria-label="EQ — Equalizer"
+          @click="toggle('eq')"
         >
           EQ
         </button>
         <button
-          :aria-pressed="playlist"
-          :aria-label="t('Playlist', 'Afspeellijst')"
-          @click="playlist = !playlist"
+          :aria-expanded="panel === 'playlist'"
+          :aria-label="t('PL — Playlist', 'PL — Afspeellijst')"
+          @click="toggle('playlist')"
         >
           PL
         </button>
@@ -92,7 +116,22 @@ const clock = (n: number) =>
       {{ pad(tracks.length) }}
     </div>
   </RetroPanel>
-  <RetroPanel v-show="playlist" :title="t('On the playlist', 'Afspeellijst')">
+  <section v-if="panel === 'eq'" class="panel equalizer" aria-label="Equalizer">
+    <div class="bar">Equalizer</div>
+    <div class="deck">
+      <label v-for="(band, i) in bands" :key="band.type">
+        {{ labels[i] }}
+        <input v-model.number="band.gain" type="range" min="-12" max="12"
+          :aria-label="labels[i]" :aria-valuetext="band.gain + ' dB'" />
+        <span>{{ band.gain > 0 ? "+" : "" }}{{ band.gain }} dB</span>
+      </label>
+      <button @click="bands.forEach(band => band.gain = 0)">
+        {{ t("Flat", "Neutraal") }}
+      </button>
+    </div>
+  </section>
+  <section v-else-if="panel === 'playlist'" class="panel playlist">
+    <div class="bar">{{ t('On the playlist', 'Afspeellijst') }}</div>
     <div class="list">
       <button
         v-for="(item, i) in tracks"
@@ -104,7 +143,7 @@ const clock = (n: number) =>
         <span>{{ clock(item.duration).slice(1) }}</span>
       </button>
     </div>
-  </RetroPanel>
+  </section>
 </template>
 <style scoped>
 .deck {
@@ -153,10 +192,24 @@ input {
   font: bold 11px/18px Arial;
 }
 .deck button:active,
-.deck button[aria-pressed="true"] {
+.deck button[aria-expanded="true"] {
   border-style: inset;
   background: #84d849;
 }
+.playlist, .equalizer {
+  background: var(--paper);
+  border: 1px solid #061632;
+}
+.playlist .bar, .equalizer .bar { padding: 5px 8px; }
+.equalizer .deck { min-height: 0; }
+.equalizer label {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: 26px;
+}
+.equalizer input { width: 100%; }
+.equalizer button { width: 100%; }
 .list {
   padding: 10px;
 }
@@ -170,5 +223,30 @@ input {
 .list button[aria-pressed="true"] {
   font-weight: bold;
   color: var(--ink);
+}
+@media (max-width: 1024px), (any-pointer: coarse) {
+  .deck {
+    container-type: inline-size;
+  }
+  .transport, .settings {
+    flex-wrap: wrap;
+  }
+  .settings label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 2 1 98px;
+  }
+  .settings input {
+    flex: 1;
+  }
+  @container (width < 236px) {
+    .transport button {
+      flex-basis: 30%;
+    }
+    .settings label {
+      flex-basis: 100%;
+    }
+  }
 }
 </style>

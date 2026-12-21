@@ -62,7 +62,7 @@ const archive = computed(() => {
         </h3>
         <p>{{ blogText(latest).description }}</p>
         <NuxtLink :to="latest.path + '/'">
-          {{ t("Read full entry", "Lees het hele artikel") }} »
+          {{ t("Read full entry", "Lees het hele artikel") }} <RetroArrow icon="next" />
         </NuxtLink>
       </template>
     </div>

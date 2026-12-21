@@ -28,14 +28,14 @@ function step(delta: number) {
           :aria-label="t('Previous image', 'Vorige afbeelding')"
           @click="step(-1)"
         >
-          ◀
+          <RetroArrow icon="previousImage" />
         </button>
         {{ current + 1 }} / {{ images.length }}
         <button
           :aria-label="t('Next image', 'Volgende afbeelding')"
           @click="step(1)"
         >
-          ▶
+          <RetroArrow icon="nextImage" />
         </button>
       </div>
       <span aria-live="polite">{{ caption(image) }}</span>

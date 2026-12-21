@@ -33,7 +33,7 @@ const { data: projects } = await useAsyncData("contact-repos", () =>
         >{{ t("TO", "AAN") }}: damhen80@gmail.com</small
       >
       <a class="block w-fit" href="mailto:damhen80@gmail.com"
-        >{{ t("Open email client", "Open je mailprogramma") }} »</a
+        >{{ t("Open email client", "Open je mailprogramma") }} <RetroArrow icon="next" /></a
       >
     </div></RetroPanel
   >
@@ -41,7 +41,7 @@ const { data: projects } = await useAsyncData("contact-repos", () =>
     <div class="copy" v-for="[name, url] in profiles" :key="name">
       <h3>{{ name }}</h3>
       <a :href="url" target="_blank" rel="noopener noreferrer"
-        >{{ url.replace("https://", "") }} ↗</a
+        >{{ url.replace("https://", "") }} <RetroArrow icon="external" /></a
       >
     </div>
   </RetroPanel>
@@ -56,7 +56,7 @@ const { data: projects } = await useAsyncData("contact-repos", () =>
         }}
       </p>
       <NuxtLink to="/projects/"
-        >{{ t("Browse projects", "Bekijk de projecten") }} »</NuxtLink
+        >{{ t("Browse projects", "Bekijk de projecten") }} <RetroArrow icon="next" /></NuxtLink
       >
     </div></RetroPanel
   >
@@ -69,7 +69,7 @@ const { data: projects } = await useAsyncData("contact-repos", () =>
           :href="project.demo.source"
           target="_blank"
           rel="noopener noreferrer"
-          >{{ project.title }} / GitHub ↗</a
+          >{{ project.title }} / GitHub <RetroArrow icon="external" /></a
         ></template
       >
     </div></RetroPanel

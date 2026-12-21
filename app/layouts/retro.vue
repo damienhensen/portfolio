@@ -16,7 +16,8 @@ watch(nl, (value) => {
 });
 const center = ref<HTMLElement>();
 useHead(() => ({
-  htmlAttrs: { lang: nl.value ? "nl" : "en" },
+  htmlAttrs: { lang: nl.value ? "nl" : "en", class: "retro-page" },
+  meta: [{ name: "theme-color", content: "#061632" }],
   link: [{ rel: "alternate", type: "application/rss+xml", href: "/rss.xml" }],
 }));
 const route = useRoute();
@@ -43,7 +44,7 @@ function top() {
         <span
           >© 2026 Damien Hensen | {{ t("The Netherlands", "Nederland") }}</span
         ><span
-          ><button @click="top">{{ t("Back to top", "Naar boven") }} ↑</button>
+          ><button @click="top">{{ t("Back to top", "Naar boven") }} <RetroArrow icon="up" /></button>
           | <a href="/rss.xml">RSS</a></span
         >
       </footer>
@@ -51,6 +52,10 @@ function top() {
   </div>
 </template>
 <style>
+html.retro-page {
+  background-color: #061632;
+  background-image: repeating-linear-gradient(45deg, #061632 0 3px, #10264a 3px 4px);
+}
 .retro {
   --ink: #103c77;
   --paper: #edf3fa;
@@ -59,7 +64,7 @@ function top() {
     12px/17px Arial,
     sans-serif;
   color: #172d49;
-  background: repeating-linear-gradient(45deg, #061632 0 3px, #10264a 3px 4px);
+  min-height: 100vh;
   min-height: 100dvh;
   padding: 4px;
 }
@@ -138,7 +143,7 @@ function top() {
     grid-template-columns: 196px minmax(0, 1fr) 248px;
   }
 }
-@media (min-width: 828px) and (min-height: 886px) {
+@media (min-width: 1025px) and (min-height: 886px) and (not (any-pointer: coarse)) {
   .retro {
     --gutter: clamp(4px, (100dvh - 878px) / 2, 26px);
     padding-block: var(--gutter);

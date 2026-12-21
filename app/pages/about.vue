@@ -58,7 +58,7 @@ const milestones = [
         }}
       </p>
       <NuxtLink to="/contact/"
-        >{{ t("Get in touch", "Neem contact op") }} »</NuxtLink
+        >{{ t("Get in touch", "Neem contact op") }} <RetroArrow icon="next" /></NuxtLink
       >
     </div></RetroPanel
   >

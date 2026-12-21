@@ -41,7 +41,7 @@ const crumbs = computed(() => {
         :key="url"
         class="flex items-center"
       >
-        <span aria-hidden="true" class="mr-1">{{ i ? "›" : "»" }}</span>
+        <RetroArrow :icon="i ? 'step' : 'next'" class="mr-1" />
         <NuxtLink v-if="i < crumbs.length - 1" :to="url" class="mr-1">{{
           label
         }}</NuxtLink>

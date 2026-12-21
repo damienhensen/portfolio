@@ -128,7 +128,7 @@ const sections = computed(() => {
         /></div
     ></RetroPanel>
     <NuxtLink class="panel copy" to="/blog/"
-      >« {{ t("Back to weblog", "Terug naar de weblog") }}</NuxtLink
+      ><RetroArrow icon="back" /> {{ t("Back to weblog", "Terug naar de weblog") }}</NuxtLink
     >
   </article>
 </template>

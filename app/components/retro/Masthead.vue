@@ -117,6 +117,15 @@ button[aria-pressed="true"] {
   background: var(--ink);
   color: white;
 }
+@media (max-width: 1024px), (any-pointer: coarse) {
+  .strip {
+    height: auto;
+  }
+  nav a {
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+}
 @media (max-width: 650px) {
   time {
     display: none;
@@ -128,7 +137,7 @@ button[aria-pressed="true"] {
     height: auto;
   }
   nav a {
-    font-size: 9px;
+    font-size: clamp(9px, 2.8vw, 12px);
   }
 }
 @media (min-width: 960px) {
