@@ -5,6 +5,12 @@ useHead(() => ({
   htmlAttrs: { lang: nl.value ? "nl" : "en" },
   link: [{ rel: "alternate", type: "application/rss+xml", href: "/rss.xml" }],
 }));
+const route = useRoute();
+watch(
+  () => route.path,
+  () => center.value?.scrollTo(0, 0),
+  { flush: "post" },
+);
 function top() {
   center.value?.scrollTo(0, 0);
   window.scrollTo(0, 0);
@@ -130,7 +136,7 @@ function top() {
 }
 @media (max-width: 827px) {
   .retro .columns {
-    grid-template-columns: 1fr 219px;
+    grid-template-columns: minmax(0, 1fr) 219px;
   }
   .retro main {
     grid-column: 1/-1;
@@ -141,5 +147,59 @@ function top() {
   .retro .columns {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.retro main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.retro main .panel {
+  min-width: 0;
+}
+.retro .copy {
+  padding: 13px 15px;
+}
+.retro .copy > * + * {
+  margin-top: 10px;
+}
+.retro .copy :is(h2, h3) {
+  font-weight: bold;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.retro .copy h2 {
+  font-size: 1.55em;
+}
+.retro .copy h3 {
+  font-size: 1.1em;
+}
+.retro .copy :is(ul, ol) {
+  padding-left: 20px;
+  list-style: disc;
+}
+.retro .copy li + li {
+  margin-top: 5px;
+}
+.retro .copy pre {
+  overflow: auto;
+  background: #061632;
+  color: #c9ebff;
+  padding: 12px;
+  font: 12px/1.6 monospace;
+  tab-size: 2;
+}
+.retro .copy small {
+  display: block;
+  font: 12px/1.5 monospace;
+  color: var(--ink);
+}
+.retro .copy img {
+  max-height: 300px;
+  object-fit: contain;
+  margin-inline: auto;
+  border: 1px solid #879bb7;
+}
+.retro .copy + .copy {
+  border-top: 1px dotted #879bb7;
 }
 </style>

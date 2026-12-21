@@ -15,7 +15,7 @@ defineProps<{ title: string }>();
 summary {
   display: flex;
   align-items: center;
-  height: 23px;
+  min-height: 23px;
   padding: 0 8px;
   cursor: pointer;
   list-style: none;
@@ -44,7 +44,7 @@ details[open] > summary:after {
 }
 @media (min-width: 960px) {
   summary {
-    height: 27px;
+    min-height: 27px;
   }
 }
 </style>
