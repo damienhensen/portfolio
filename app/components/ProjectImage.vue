@@ -10,8 +10,8 @@ const props = defineProps<{ project: ProjectsCollectionItem }>();
     class="border-border bg-surface flex justify-center overflow-hidden rounded-md border"
   >
     <NuxtImg
-      :src="project.cover.src"
-      :alt="project.cover.alt"
+      :src="project.cover?.src"
+      :alt="project.cover?.alt ?? project.title"
       :width="project.cover.type === 'mobile' ? 323 : 1244"
       :height="700"
       :sizes="

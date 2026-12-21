@@ -30,8 +30,8 @@ const props = defineProps<{ project: ProjectsCollectionItem }>();
       class="relative order-1 h-60 overflow-hidden rounded-r md:order-2 md:h-auto md:w-2/5"
     >
       <NuxtImg
-        :src="project.cover.src"
-        :alt="project.cover.alt"
+        :src="project.cover?.src"
+        :alt="project.cover?.alt ?? project.title"
         class="absolute inset-0 h-full w-full object-cover"
         sizes="(max-width: 768px) 100vw, 40vw"
         format="webp"

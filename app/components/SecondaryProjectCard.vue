@@ -9,8 +9,8 @@ const props = defineProps<{ project: ProjectsCollectionItem }>();
   <div class="border-border bg-surface group flex flex-col rounded border">
     <div class="relative h-60 overflow-hidden rounded-t">
       <NuxtImg
-        :src="project.cover.src"
-        :alt="project.cover.alt"
+        :src="project.cover?.src"
+        :alt="project.cover?.alt ?? project.title"
         class="absolute inset-0 h-full w-full object-cover"
         sizes="400px"
         format="webp"
