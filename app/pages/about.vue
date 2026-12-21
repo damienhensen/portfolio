@@ -1,28 +1,15 @@
 <script setup lang="ts">
 definePageMeta({ layout: "retro" });
 const { t } = useRetro();
-const route = useRoute();
 
-useHead({
-  link: [
-    {
-      rel: "canonical",
-      href: `https://damienhensen.nl${route.path}`,
-    },
-  ],
-});
-
-useSeoMeta({
-  title: "About | Damien Hensen",
-  description:
-    "Learn more about Damien Hensen, a software engineering student with professional experience building full-stack web applications using Laravel, Nuxt, Docker, and Linux.",
-  ogTitle: "About | Damien Hensen",
-  ogDescription:
-    "Professional background, experience, education, and the journey behind the projects.",
-  ogType: "profile",
-  ogUrl: `https://damienhensen.nl${route.path}`,
-  twitterCard: "summary_large_image",
-});
+usePortfolioSeo(() => ({
+  type: "ProfilePage",
+  title: t("About me", "Over mij") + " | Damien Hensen",
+  description: t(
+    "My work as a software engineer, from Laravel and Nuxt applications at 80s Interactive to deployment research at Sogeti.",
+    "Mijn werk als software engineer, van Laravel- en Nuxt-applicaties bij 80s Interactive tot mijn afstudeeronderzoek over deployments bij Sogeti.",
+  ),
+}));
 import { journey } from "~/constants/journey";
 import { experiences } from "~/constants/experiences";
 const milestones = [

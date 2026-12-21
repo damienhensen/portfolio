@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { nl, t, menu } = useRetro();
 const route = useRoute();
+const error = useError();
 const section = computed(() =>
   menu.value.find(
     ([, path]) =>
@@ -33,7 +34,13 @@ onMounted(() => {
       </NuxtLink>
     </nav>
     <div class="strip flex items-center gap-3">
-      <RetroBreadcrumbs v-if="section" :key="route.path" :section="section" />
+      <nav v-if="error" class="mr-auto flex items-center gap-1" :aria-label="t('Breadcrumbs', 'Kruimelpad')">
+        <RetroArrow icon="next" />
+        <a href="/">Home</a>
+        <RetroArrow icon="step" />
+        <b aria-current="page">{{ error.statusCode }}</b>
+      </nav>
+      <RetroBreadcrumbs v-else-if="section" :key="route.path" :section="section" />
       <time class="shrink-0">
         {{
           new Date(today).toLocaleDateString(t("en-GB", "nl-NL"), {

@@ -3,15 +3,6 @@ definePageMeta({ layout: "retro" });
 const { t } = useRetro();
 const route = useRoute();
 
-useHead({
-  link: [
-    {
-      rel: "canonical",
-      href: `https://damienhensen.nl${route.path}`,
-    },
-  ],
-});
-
 // Project data
 const contentPath = computed(() =>
   route.path !== "/" && route.path.endsWith("/")
@@ -50,45 +41,18 @@ const images = computed(() => {
       ? [item.cover]
       : [];
 });
-useSeoMeta({
-  title: `${project.value?.title} | Damien Hensen`,
-  description: () => story.value.summary,
-
-  ogTitle: project.value?.title,
-  ogDescription: () => story.value.summary,
-  ogType: "article",
-  ogUrl: `https://damienhensen.nl${route.path}`,
-  twitterCard: "summary_large_image",
-
-  ogImage: project.value?.cover?.src
-    ? `https://damienhensen.nl${project.value?.cover.src}`
-    : undefined,
-  twitterImage: project.value?.cover?.src
-    ? `https://damienhensen.nl${project.value?.cover.src}`
-    : undefined,
-});
-
-useHead({
-  script: [
-    {
-      type: "application/ld+json",
-      innerHTML: () =>
-        JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "SoftwareSourceCode",
-          name: project.value?.title,
-          description: story.value.summary,
-          codeRepository: project.value?.demo?.source,
-          url: `https://damienhensen.nl${route.path}`,
-          author: {
-            "@type": "Person",
-            name: "Damien Hensen",
-            url: "https://damienhensen.nl/about",
-          },
-          programmingLanguage: project.value?.tags,
-        }),
-    },
-  ],
+usePortfolioSeo(() => {
+  const item = project.value!;
+  return {
+    type: "SoftwareSourceCode",
+    title: item.title + " | Damien Hensen",
+    description: story.value.summary,
+    image: item.cover?.src
+      ? { ...item.cover, alt: story.value.caption(item.cover) }
+      : undefined,
+    repository: item.demo?.source || undefined,
+    tags: item.tags,
+  };
 });
 </script>
 <template>
@@ -139,7 +103,8 @@ useHead({
           target="_blank"
           rel="noopener noreferrer"
         >
-          {{ t("Source on GitHub", "Broncode op GitHub") }} <RetroArrow icon="external" />
+          {{ t("Source on GitHub", "Broncode op GitHub") }}
+          <RetroArrow icon="external" />
         </a>
         <a
           v-if="project.demo?.live"
@@ -157,7 +122,8 @@ useHead({
             )
           "
         >
-          {{ t("Ask about", "Vraag over") }} {{ project.title }} <RetroArrow icon="next" />
+          {{ t("Ask about", "Vraag over") }} {{ project.title }}
+          <RetroArrow icon="next" />
         </a>
       </nav>
     </div>

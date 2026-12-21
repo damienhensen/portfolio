@@ -37,7 +37,7 @@ await Promise.all([
     routes.push({
       loc: `/blog/${slug}/`,
       changeFreq: "monthly",
-      lastMod: data.updated ?? data.date,
+      lastMod: data.updated,
       priority: "0.7",
     });
   }),
@@ -50,7 +50,7 @@ await Promise.all([
     routes.push({
       loc: `/projects/${slug}/`,
       changeFreq: "monthly",
-      lastMod: data.updated ?? data.date,
+      lastMod: data.updated,
       priority: "0.8",
     });
   }),
@@ -64,8 +64,7 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${uniqueRoutes
   .map(
     (route) => `   <url>
-        <loc>${siteUrl}${route.loc}</loc>
-        <lastmod>${new Date(route.lastMod ?? new Date()).toISOString().split("T")[0]}</lastmod>
+        <loc>${siteUrl}${route.loc}</loc>${route.lastMod ? `\n        <lastmod>${new Date(route.lastMod).toISOString().slice(0, 10)}</lastmod>` : ""}
         <changefreq>${route.changeFreq}</changefreq>
         <priority>${route.priority}</priority>
     </url>`,

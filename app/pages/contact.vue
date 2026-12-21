@@ -2,17 +2,14 @@
 import { profiles } from "~/constants/profiles";
 definePageMeta({ layout: "retro" });
 const { t } = useRetro();
-useHead({
-  link: [{ rel: "canonical", href: "https://damienhensen.nl/contact/" }],
-});
-useSeoMeta({
+usePortfolioSeo(() => ({
+  type: "ContactPage",
   title: "Contact | Damien Hensen",
-  description: () =>
-    t(
-      "Contact Damien Hensen about a project or job opportunity.",
-      "Neem contact op met Damien Hensen over een project of vacature.",
-    ),
-});
+  description: t(
+    "Contact Damien Hensen about a project or job opportunity by email or via LinkedIn. Find the source code for my projects on GitHub.",
+    "Mail Damien Hensen over een project of vacature, neem contact op via LinkedIn of bekijk de broncode van mijn projecten op GitHub.",
+  ),
+}));
 const { data: projects } = await useAsyncData("contact-repos", () =>
   queryCollection("projects").select("title", "demo").all(),
 );

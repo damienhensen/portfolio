@@ -1,16 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: "retro" });
 const { t } = useRetro();
-const route = useRoute();
-
-useHead({
-  link: [
-    {
-      rel: "canonical",
-      href: `https://damienhensen.nl${route.path}`,
-    },
-  ],
-});
 
 const title = () => t("Projects", "Projecten") + " | Damien Hensen";
 const description = () =>
@@ -18,15 +8,11 @@ const description = () =>
     "My web apps, mobile apps and APIs, with screenshots and notes on how I built them.",
     "Mijn webapps, mobiele apps en API’s, met screenshots en uitleg over hoe ik ze heb gebouwd.",
   );
-useSeoMeta({
-  title,
-  description,
-  ogTitle: title,
-  ogDescription: description,
-  ogType: "website",
-  ogUrl: `https://damienhensen.nl${route.path}`,
-  twitterCard: "summary_large_image",
-});
+usePortfolioSeo(() => ({
+  type: "CollectionPage",
+  title: title(),
+  description: description(),
+}));
 
 // Projects data
 

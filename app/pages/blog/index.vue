@@ -2,28 +2,15 @@
 definePageMeta({ layout: "retro" });
 const blogText = useBlogText();
 const { t } = useRetro();
-const route = useRoute();
 
-useHead({
-  link: [
-    {
-      rel: "canonical",
-      href: `https://damienhensen.nl${route.path}`,
-    },
-  ],
-});
-
-useSeoMeta({
-  title: "Blog | Damien Hensen",
-  description:
-    "Read articles about software engineering, web development, Linux, Docker, personal projects, and the lessons learned while building them.",
-  ogTitle: "Blog | Damien Hensen",
-  ogDescription:
-    "Technical articles, development notes, and insights from real software engineering projects.",
-  ogType: "website",
-  ogUrl: `https://damienhensen.nl${route.path}`,
-  twitterCard: "summary_large_image",
-});
+usePortfolioSeo(() => ({
+  type: "CollectionPage",
+  title: "Weblog | Damien Hensen",
+  description: t(
+    "Notes on software development by Damien Hensen. Read how I built my portfolio with Nuxt Content and why I use Markdown.",
+    "Artikelen over softwareontwikkeling van Damien Hensen. Lees hoe ik mijn portfolio met Nuxt Content bouwde en waarom ik Markdown gebruik.",
+  ),
+}));
 
 // Blog data
 

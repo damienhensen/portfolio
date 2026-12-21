@@ -3,15 +3,6 @@ definePageMeta({ layout: "retro" });
 const { t, nl } = useRetro();
 const route = useRoute();
 
-useHead({
-  link: [
-    {
-      rel: "canonical",
-      href: `https://damienhensen.nl${route.path}`,
-    },
-  ],
-});
-
 // Blog data
 const contentPath = computed(() =>
   route.path !== "/" && route.path.endsWith("/")
@@ -57,42 +48,15 @@ const readingTime = computed(() =>
   calculateReadingTime(JSON.stringify(post.value?.body)),
 );
 
-useSeoMeta({
-  title: () => `${post.value?.title} | Damien Hensen`,
-  description: () => post.value?.description,
-  ogTitle: () => post.value?.title,
-  ogDescription: () => post.value?.description,
-  ogType: "article",
-  ogUrl: `https://damienhensen.nl${route.path}`,
-  twitterCard: "summary_large_image",
+usePortfolioSeo(() => ({
+  type: "BlogPosting",
+  title: post.value.title + " | Damien Hensen",
+  description: post.value.description,
+  published: post.value.date,
+  modified: post.value.updated || undefined,
+  tags: post.value.tags,
+}));
 
-  // TODO: Add these once you have cover images
-  // ogImage: `https://damienhensen.nl${post.value.cover.src}`,
-  // twitterImage: `https://damienhensen.nl${post.value.cover.src}`,
-});
-
-useHead({
-  script: [
-    {
-      type: "application/ld+json",
-      innerHTML: () =>
-        JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          headline: post.value?.title,
-          description: post.value?.description,
-          datePublished: post.value?.date,
-          dateModified: post.value?.updated ?? post.value?.date,
-          author: {
-            "@type": "Person",
-            name: "Damien Hensen",
-            url: "https://damienhensen.nl/about/",
-          },
-          mainEntityOfPage: `https://damienhensen.nl${route.path}`,
-        }),
-    },
-  ],
-});
 const sections = computed(() => {
   const body = post.value!.body;
   const result: { title: string; body: typeof body }[] = [];

@@ -42,7 +42,7 @@ const items = sortedPosts
     (post) => `
     <item>
         <title>${escapeXml(post.title)}</title>
-        <link>${post.url}</link>
+        <link>${post.url}/</link>
         <guid>${post.url}</guid>
         <pubDate>${new Date(post.date).toUTCString()}</pubDate>
         <description>${escapeXml(post.description)}</description>
@@ -55,7 +55,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8" ?>
      xmlns:atom="http://www.w3.org/2005/Atom">
     <channel>
         <title>Damien Hensen Blog</title>
-        <link>${siteUrl}</link>
+        <link>${siteUrl}/</link>
         <description>Notes from projects, experiments, and things I've learned along the way.</description>
         <language>en-gb</language>
         <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
