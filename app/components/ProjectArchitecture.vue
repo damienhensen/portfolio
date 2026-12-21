@@ -42,7 +42,7 @@ const copyCode = () => {
           <Tag v-for="tag in project.architecture.tags" :key="tag" :tag="tag" />
         </div>
       </div>
-      <div class="flex-1 px-4 py-8 md:pr-8 md:pl-4">
+      <div class="max-w-1/2 flex-1 px-4 py-8 md:pr-8 md:pl-4">
         <div class="bg-background p-4">
           <div class="border-border flex justify-between border-b pb-2">
             <span>{{ project.code?.filename }}</span>
