@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: "retro" });
+const { t } = useRetro();
 const route = useRoute();
 
 useHead({
@@ -34,46 +36,6 @@ const readingTime = computed(() =>
   calculateReadingTime(JSON.stringify(post.value?.body)),
 );
 
-const activeHeading = ref<string>("introduction");
-
-let observer: IntersectionObserver | null = null;
-
-onMounted(async () => {
-  await nextTick();
-
-  const headings = Array.from(
-    document.querySelectorAll<HTMLElement>(
-      "h1[id], .content h2[id], .content h3[id]",
-    ),
-  );
-
-  if (!headings.length) return;
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-      if (visible[0]) {
-        activeHeading.value = visible[0].target.id;
-      }
-    },
-    {
-      root: null,
-      rootMargin: "-90px 0px -75% 0px",
-      threshold: 0,
-    },
-  );
-
-  headings.forEach((heading) => observer?.observe(heading));
-});
-
-onBeforeUnmount(() => {
-  observer?.disconnect();
-});
-
-// SEO
 useSeoMeta({
   title: `${post.value?.title} | Damien Hensen`,
   description: post.value?.description,
@@ -109,136 +71,50 @@ useHead({
     },
   ],
 });
+const sections = computed(() => {
+  const body = post.value!.body;
+  const result: { title: string; body: typeof body }[] = [];
+  for (const node of body.value) {
+    const heading = Array.isArray(node) && node[0] === "h2";
+    if (!result.length || heading)
+      result.push({
+        title: heading ? String(node[2]) : "",
+        body: { ...body, value: [] },
+      });
+    if (!heading) result[result.length - 1]!.body.value.push(node);
+  }
+  return result;
+});
 </script>
-
 <template>
-  <div class="grid py-12 lg:grid-cols-12 lg:pt-24">
-    <details class="border-border bg-surface mb-8 border p-4 lg:hidden">
-      <summary
-        class="text-text font-heading cursor-pointer text-sm font-medium uppercase"
-      >
-        Contents
-      </summary>
-
-      <nav class="mt-4 flex flex-col gap-2">
-        <a href="#introduction" class="border-border border-l pl-4 text-sm">
-          Introduction
-        </a>
-
-        <a
-          v-for="link in post?.body?.toc?.links"
-          :key="link.id"
-          :href="`#${link.id}`"
-          class="border-border border-l pl-4 text-sm"
+  <article v-if="post" class="flex flex-col gap-2">
+    <RetroPanel
+      v-for="(section, i) in sections"
+      :key="i"
+      :title="section.title || 'Weblog / ' + formattedDate"
+    >
+      <div class="copy" lang="en">
+        <template v-if="i === 0"
+          ><h2>{{ post.title }}</h2>
+          <small
+            >{{ readingTime }} min / {{ post.tags.join(" · ") }}</small
+          ></template
         >
-          {{ link.text }}
-        </a>
-      </nav>
-    </details>
-
-    <aside class="hidden lg:col-span-3 lg:block">
-      <div class="sticky top-30">
-        <h2 class="font-heading mb-4 font-medium uppercase">Contents</h2>
-
-        <div class="flex flex-col">
-          <a
-            @click="activeHeading = 'introduction'"
-            href="#introduction"
-            class="py-2 pl-4"
-            :class="
-              activeHeading === 'introduction'
-                ? 'border-text text-text border-l-3'
-                : 'border-border border-l'
-            "
-          >
-            Introduction
-          </a>
-          <a
-            v-for="link in post?.body.toc?.links"
-            @click="activeHeading = link.id"
-            :key="link.id"
-            :href="`#${link.id}`"
-            class="py-2 pl-4"
-            :class="
-              activeHeading === link.id
-                ? 'border-text text-text border-l-3'
-                : 'border-border border-l'
-            "
-          >
-            {{ link.text }}
-          </a>
-        </div>
-      </div>
-    </aside>
-    <article class="lg:col-span-9">
-      <div class="flex flex-col gap-4">
-        <div>
-          <span class="bg-surface border-border border px-3 py-1">Nuxt</span>
-        </div>
-        <h1
-          class="text-text font-heading text-2xl font-bold md:text-3xl lg:text-4xl"
-          id="introduction"
-        >
-          <a href="#introduction">{{ post?.title }}</a>
-        </h1>
-
-        <p>{{ post?.description }}</p>
-
-        <div class="flex gap-2">
-          <p>{{ formattedDate }}</p>
-          <span>&bullet;</span>
-          <p>{{ readingTime }} min read</p>
-        </div>
-
-        <ContentRenderer :value="post" class="content flex flex-col gap-4" />
-      </div>
-    </article>
-  </div>
-  <AboutMe />
-  <ContactCTA />
+        <ContentRenderer
+          :value="{ ...post, body: section.body }"
+          class="article-text"
+        /></div
+    ></RetroPanel>
+    <NuxtLink class="panel copy" to="/blog/"
+      >« {{ t("Back to weblog", "Terug naar de weblog") }}</NuxtLink
+    >
+  </article>
 </template>
-
 <style scoped>
-#introduction,
-.content :where(h2, h3) {
-  scroll-margin-top: 85px;
+.article-text :deep(p + p) {
+  margin-top: 1em;
 }
-
-.content :where(h2, h3) {
-  color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
-}
-
-:deep(.content h2) {
-  font-size: var(--text-xl);
-}
-
-:deep(.content h3) {
-  font-size: var(--text-lg);
-}
-
-@media (min-width: 768px) {
-  #introduction,
-  .content :where(h2, h3) {
-    scroll-margin-top: 100px;
-  }
-
-  :deep(.content h2) {
-    font-size: var(--text-2xl);
-  }
-
-  :deep(.content h3) {
-    font-size: var(--text-xl);
-  }
-}
-
-@media (min-width: 1024px) {
-  :deep(.content h2) {
-    font-size: var(--text-3xl);
-  }
-
-  :deep(.content h3) {
-    font-size: var(--text-2xl);
-  }
+.article-text :deep(h3) {
+  margin-block: 1em 0.5em;
 }
 </style>
