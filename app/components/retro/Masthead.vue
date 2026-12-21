@@ -74,16 +74,14 @@ onMounted(() => {
       >
     </nav>
     <div class="strip flex items-center gap-3">
-      <span class="mr-auto"
-        >» {{ t("You are here", "Je bent hier") }} / {{ section?.[0] }}</span
-      >
-      <time>{{
+      <RetroBreadcrumbs v-if="section" :key="route.path" :section="section" />
+      <time class="shrink-0">{{
         new Date(today).toLocaleDateString(t("en-GB", "nl-NL"), {
           dateStyle: "full",
           timeZone: "Europe/Amsterdam",
         })
       }}</time>
-      <div>
+      <div class="shrink-0">
         <button
           v-for="lang in ['NL', 'EN']"
           :key="lang"
