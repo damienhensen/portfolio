@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({ layout: "retro" });
 useHead({
   link: [
     {
@@ -8,28 +9,21 @@ useHead({
   ],
 });
 
+const { t } = useRetro();
+const description = () =>
+  t(
+    "Full-stack projects, technical articles and work experience of Damien Hensen, a software engineer in the Netherlands.",
+    "Projecten, technische artikelen en werkervaring van Damien Hensen, software engineer uit Nederland.",
+  );
 useSeoMeta({
   title: "Damien Hensen | Software Engineer",
-  description:
-    "Software engineering student and full-stack developer specializing in Laravel, Nuxt, Docker, Linux, and modern web applications.",
+  description,
   ogTitle: "Damien Hensen | Software Engineer",
-  ogDescription:
-    "Portfolio showcasing full-stack projects, technical articles, and software engineering experience.",
+  ogDescription: description,
   ogType: "website",
   ogUrl: "https://damienhensen.nl",
   twitterCard: "summary_large_image",
 });
 </script>
 
-<template>
-  <Hero />
-  <Facts />
-  <FeaturedWork />
-  <TechStack />
-  <div class="flex flex-col lg:flex-row lg:gap-10">
-    <WorkHistory class="flex-1" />
-    <LatestArticles class="w-full lg:w-1/3" />
-  </div>
-  <AboutMe />
-  <ContactCTA />
-</template>
+<template><RetroHome /></template>
