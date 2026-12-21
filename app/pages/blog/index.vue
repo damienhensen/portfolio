@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: "retro" });
+const blogText = useBlogText();
 const { t } = useRetro();
 const route = useRoute();
 
@@ -53,16 +54,18 @@ const years = computed(() => [
 <template>
   <RetroPanel :title="t('Weblog / Latest entry', 'Weblog / Laatste bericht')">
     <div class="copy">
-      <h2>{{ t("Notes from my desk", "Vanachter mijn bureau") }}</h2>
+      <h2>{{ t("What I’m working on", "Waar ik aan werk") }}</h2>
       <RetroTags v-model="activeTags" :tags="tags" />
       <template v-if="latest">
         <small
           >{{ latest.date.slice(0, 10) }} / {{ latest.tags.join(", ") }}</small
         >
         <h3>
-          <NuxtLink :to="latest.path + '/'">{{ latest.title }}</NuxtLink>
+          <NuxtLink :to="latest.path + '/'">{{
+            blogText(latest).title
+          }}</NuxtLink>
         </h3>
-        <p lang="en">{{ latest.description }}</p>
+        <p>{{ blogText(latest).description }}</p>
         <NuxtLink :to="latest.path + '/'"
           >{{ t("Read full entry", "Lees het hele artikel") }} »</NuxtLink
         ></template
@@ -80,7 +83,7 @@ const years = computed(() => [
       :key="post.path"
     >
       <small>{{ post.date.slice(0, 10) }}</small
-      ><NuxtLink :to="post.path + '/'">{{ post.title }}</NuxtLink>
+      ><NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
     </div></RetroPanel
   >
   <RetroPanel :title="t('Subscribe', 'Abonneren')"

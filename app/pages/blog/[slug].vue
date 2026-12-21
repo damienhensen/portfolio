@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: "retro" });
-const { t } = useRetro();
+const { t, nl } = useRetro();
 const route = useRoute();
 
 useHead({
@@ -19,28 +19,49 @@ const contentPath = computed(() =>
     : route.path,
 );
 
-const { data: post } = await useAsyncData(`blog-${contentPath.value}`, () =>
+const { data: original } = await useAsyncData(`blog-${contentPath.value}`, () =>
   queryCollection("blog").path(contentPath.value).first(),
 );
 
-if (!post.value) {
+if (!original.value) {
   throw createError({
     status: 404,
     statusText: "Page Not Found",
   });
 }
 
-const formattedDate = computed(() => formatDate(post.value?.date ?? ""));
-
+const { data: translation } = await useAsyncData(
+  "nl-" + contentPath.value,
+  () =>
+    queryCollection("blogNl")
+      .path("/nl" + contentPath.value)
+      .first(),
+);
+const post = computed(() =>
+  nl.value && translation.value
+    ? {
+        ...original.value!,
+        title: translation.value.title,
+        description: translation.value.description,
+        body: translation.value.body,
+      }
+    : original.value!,
+);
+const formattedDate = computed(() =>
+  new Date(post.value.date).toLocaleDateString(t("en-GB", "nl-NL"), {
+    dateStyle: "long",
+    timeZone: "Europe/Amsterdam",
+  }),
+);
 const readingTime = computed(() =>
   calculateReadingTime(JSON.stringify(post.value?.body)),
 );
 
 useSeoMeta({
-  title: `${post.value?.title} | Damien Hensen`,
-  description: post.value?.description,
-  ogTitle: post.value?.title,
-  ogDescription: post.value?.description,
+  title: () => `${post.value?.title} | Damien Hensen`,
+  description: () => post.value?.description,
+  ogTitle: () => post.value?.title,
+  ogDescription: () => post.value?.description,
   ogType: "article",
   ogUrl: `https://damienhensen.nl${route.path}`,
   twitterCard: "summary_large_image",
@@ -54,20 +75,21 @@ useHead({
   script: [
     {
       type: "application/ld+json",
-      innerHTML: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: post.value?.title,
-        description: post.value?.description,
-        datePublished: post.value?.date,
-        dateModified: post.value?.updated ?? post.value?.date,
-        author: {
-          "@type": "Person",
-          name: "Damien Hensen",
-          url: "https://damienhensen.nl/about/",
-        },
-        mainEntityOfPage: `https://damienhensen.nl${route.path}`,
-      }),
+      innerHTML: () =>
+        JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.value?.title,
+          description: post.value?.description,
+          datePublished: post.value?.date,
+          dateModified: post.value?.updated ?? post.value?.date,
+          author: {
+            "@type": "Person",
+            name: "Damien Hensen",
+            url: "https://damienhensen.nl/about/",
+          },
+          mainEntityOfPage: `https://damienhensen.nl${route.path}`,
+        }),
     },
   ],
 });
@@ -93,7 +115,7 @@ const sections = computed(() => {
       :key="i"
       :title="section.title || 'Weblog / ' + formattedDate"
     >
-      <div class="copy" lang="en">
+      <div class="copy" :lang="nl && translation ? 'nl' : 'en'">
         <template v-if="i === 0"
           ><h2>{{ post.title }}</h2>
           <small

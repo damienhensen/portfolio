@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { experiences } from "~/constants/experiences";
+const blogText = useBlogText();
 const { t } = useRetro();
 const { data: post } = await useAsyncData("retro-post", () =>
   queryCollection("blog").order("date", "DESC").first(),
 );
 </script>
 <template>
-  <RetroPanel :title="t('Welcome to my homepage!', 'Welkom op mijn homepage!')">
+  <RetroPanel :title="t('Welcome', 'Welkom')">
     <div class="intro">
       <h2>{{ t("Hi, I’m Damien.", "Hoi, ik ben Damien.") }}</h2>
       {{
         t(
-          "I’m a software engineer from the Netherlands. I build web apps with Laravel and Nuxt, run Linux servers and automate the bits I get tired of doing by hand.",
-          "Ik ben software engineer uit Nederland. Ik bouw webapps met Laravel en Nuxt, beheer Linux-servers en automatiseer terugkerende taken.",
+          "I build web apps with Laravel and Nuxt. Lately I’ve been testing what happens when a hundred people order the same item, and how often a language model misreads an invoice.",
+          "Ik bouw webapps met Laravel en Nuxt. De laatste tijd zoek ik uit wat er gebeurt als honderd mensen tegelijk hetzelfde product bestellen en hoe vaak een taalmodel een factuur verkeerd leest.",
         )
       }}
     </div></RetroPanel
@@ -34,15 +35,8 @@ const { data: post } = await useAsyncData("retro-post", () =>
         }}
         / {{ post.tags?.[0] }}</small
       >
-      <NuxtLink :to="post.path + '/'">{{ post.title }}</NuxtLink>
-      {{
-        post.path.endsWith("building-my-portfolio")
-          ? t(
-              "How I chose the stack and organised my projects and posts with Nuxt Content.",
-              "Hoe ik de techniek koos en mijn projecten en artikelen met Nuxt Content indeelde.",
-            )
-          : post.description
-      }}
+      <NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
+      {{ blogText(post).description }}
     </div></RetroPanel
   >
   <RetroPanel :title="t('A bit about me', 'Even voorstellen')">
@@ -50,16 +44,8 @@ const { data: post } = await useAsyncData("retro-post", () =>
       <p>
         {{
           t(
-            "Outside of software development, I enjoy gaming, anime, and working on personal projects that help me learn something new.",
-            "In mijn vrije tijd game ik graag, kijk ik anime en werk ik aan eigen projecten waar ik iets van leer.",
-          )
-        }}
-      </p>
-      <p>
-        {{
-          t(
-            "Whether it’s building applications, automating workflows, or experimenting with new technologies, I enjoy creating things and understanding how they work.",
-            "Of ik nu applicaties bouw, werk automatiseer of nieuwe technologie uitprobeer, ik maak graag dingen en zoek uit hoe ze werken.",
+            "I like gaming, although my list of games to play grows faster than I get through it. That’s where the idea for Game Backlog came from.",
+            "Ik game graag, maar mijn lijstje met games groeit harder dan ik ze uitspeel. Daar kwam het idee voor Game Backlog vandaan.",
           )
         }}
       </p>
@@ -74,7 +60,7 @@ const { data: post } = await useAsyncData("retro-post", () =>
   <RetroPanel :title="t('Experience', 'Ervaring')">
     <div v-for="job in experiences" :key="job.start">
       <strong class="block">{{ job.company }}</strong
-      >{{ job.role }} / {{ job.start }} –
+      >{{ t(job.role, job.roleNl) }} / {{ job.start }} –
       {{ job.end === "Present" ? t("Present", "heden") : job.end }}
     </div>
   </RetroPanel>

@@ -11,6 +11,7 @@ function sectionWithPointsSchema() {
 
 export default defineContentConfig({
   collections: {
+    blogNl: defineCollection({ type: "page", source: "nl/blog/**/*.md" }),
     blog: defineCollection({
       type: "page",
       source: "blog/**/*.md",
