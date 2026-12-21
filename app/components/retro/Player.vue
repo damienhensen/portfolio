@@ -1,91 +1,27 @@
 <script setup lang="ts">
 const { t } = useRetro();
-const tracks = [
-  {
-    name: "Midnight Orbit",
-    duration: 222,
-    notes: [48, 55, 60, 63, 58, 55, 51, 55],
-  },
-  { name: "Dial Tone", duration: 177, notes: [50, 57, 62, 69, 65, 57, 60, 64] },
-  {
-    name: "After Hours",
-    duration: 256,
-    notes: [45, 52, 55, 59, 64, 59, 55, 52],
-  },
-];
-const index = ref(0);
-const track = computed(() => tracks[index.value]!);
-const position = ref(0);
-const volume = ref(25);
-const playing = ref(false);
+const {
+  tracks,
+  index,
+  track,
+  position,
+  volume,
+  playing,
+  eq,
+  play,
+  pause,
+  stop,
+  select,
+  seek,
+} = useRetroPlayer();
 const playlist = ref(true);
-const eq = ref(true);
-let context: AudioContext | undefined;
-let timer: number | undefined;
-let start = 0;
-let beat = -1;
-let output: GainNode | undefined;
+function onSeek(event: Event) {
+  if (event.target instanceof HTMLInputElement)
+    seek(event.target.valueAsNumber);
+}
 const pad = (n: number) => String(n).padStart(2, "0");
 const clock = (n: number) =>
   pad(Math.floor(n / 60)) + ":" + pad(Math.floor(n % 60));
-function pause() {
-  clearInterval(timer);
-  output?.disconnect();
-  playing.value = false;
-}
-function stop() {
-  pause();
-  position.value = 0;
-}
-function select(i: number) {
-  stop();
-  index.value = (i + tracks.length) % tracks.length;
-  play();
-}
-function tick(): void {
-  if (!context || !output) return;
-  const now = context.currentTime;
-  position.value = now - start;
-  if (position.value >= track.value.duration) return select(index.value + 1);
-  const step = Math.floor(position.value / (0.29 - index.value * 0.035));
-  if (step === beat) return;
-  beat = step;
-  const note =
-    track.value.notes[step % 8]! + [0, -5, 3, -2][Math.floor(step / 16) % 4]!;
-  const osc = context.createOscillator();
-  const gain = context.createGain();
-  osc.type = eq.value ? "triangle" : "sine";
-  osc.frequency.value = 440 * 2 ** ((note - 69) / 12);
-  gain.gain.setValueAtTime(0, now);
-  gain.gain.linearRampToValueAtTime(0.32, now + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-  osc.connect(gain).connect(output);
-  osc.start();
-  osc.stop(now + 0.8);
-}
-function play() {
-  if (playing.value) return;
-  context ??= new AudioContext();
-  void context.resume();
-  output = context.createGain();
-  output.gain.value = volume.value / 100;
-  output.connect(context.destination);
-  start = context.currentTime - position.value;
-  playing.value = true;
-  beat = -1;
-  timer = window.setInterval(tick, 40);
-}
-watch(volume, (v) => {
-  if (output) output.gain.value = v / 100;
-});
-function seek(e: Event) {
-  position.value = Number((e.target as HTMLInputElement).value);
-  if (context) start = context.currentTime - position.value;
-}
-onUnmounted(() => {
-  pause();
-  void context?.close();
-});
 </script>
 <template>
   <RetroPanel :title="t('Music player', 'Muziekspeler')">
@@ -93,8 +29,12 @@ onUnmounted(() => {
       <b>D A M P 1 . 0</b>
       <div class="lcd">
         <div class="flex items-center justify-between">
-          <strong>{{ clock(position) }}</strong
-          ><span>128 kbps 44 kHz<br />S T E R E O</span>
+          <strong>{{ clock(position) }}</strong>
+          <span>
+            128 kbps 44 kHz
+            <br />
+            S T E R E O
+          </span>
         </div>
         <div class="meter">
           <i
@@ -116,33 +56,39 @@ onUnmounted(() => {
         :aria-label="t('Seek', 'Spoelen')"
         :value="position"
         :max="track.duration"
-        @input="seek"
+        @input="onSeek"
       />
       <div class="flex gap-1">
         <button
           :aria-label="t('Previous', 'Vorige')"
           @click="select(index - 1)"
         >
-          |◀</button
-        ><button :aria-label="t('Play', 'Afspelen')" @click="play">▶</button
-        ><button :aria-label="t('Pause', 'Pauzeren')" @click="pause">Ⅱ</button
-        ><button aria-label="Stop" @click="stop">■</button
-        ><button :aria-label="t('Next', 'Volgende')" @click="select(index + 1)">
+          |◀
+        </button>
+        <button :aria-label="t('Play', 'Afspelen')" @click="play">▶</button>
+        <button :aria-label="t('Pause', 'Pauzeren')" @click="pause">Ⅱ</button>
+        <button aria-label="Stop" @click="stop">■</button>
+        <button :aria-label="t('Next', 'Volgende')" @click="select(index + 1)">
           ▶|
         </button>
       </div>
       <div class="my-1 flex items-center gap-1">
-        <label
-          >VOL
-          <input v-model.number="volume" type="range" class="w-16 align-middle"
-        /></label>
+        <label>
+          VOL
+          <input
+            v-model.number="volume"
+            type="range"
+            class="w-16 align-middle"
+          />
+        </label>
         <button
           :aria-pressed="eq"
           :aria-label="t('Bright tone', 'Heldere klank')"
           @click="eq = !eq"
         >
-          EQ</button
-        ><button
+          EQ
+        </button>
+        <button
           :aria-pressed="playlist"
           :aria-label="t('Playlist', 'Afspeellijst')"
           @click="playlist = !playlist"
@@ -150,7 +96,8 @@ onUnmounted(() => {
           PL
         </button>
       </div>
-      {{ t("PLAYLIST", "AFSPEELLIJST") }} {{ pad(index + 1) }} / 03
+      {{ t("PLAYLIST", "AFSPEELLIJST") }} {{ pad(index + 1) }} /
+      {{ pad(tracks.length) }}
     </div>
   </RetroPanel>
   <RetroPanel v-show="playlist" :title="t('On the playlist', 'Afspeellijst')">
@@ -161,8 +108,8 @@ onUnmounted(() => {
         :aria-pressed="i === index"
         @click="select(i)"
       >
-        {{ pad(i + 1) }}. {{ item.name
-        }}<span>{{ clock(item.duration).slice(1) }}</span>
+        {{ pad(i + 1) }}. {{ item.name }}
+        <span>{{ clock(item.duration).slice(1) }}</span>
       </button>
     </div>
   </RetroPanel>
