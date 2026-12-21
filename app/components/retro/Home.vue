@@ -3,7 +3,10 @@ import { experiences } from "~/constants/experiences";
 const blogText = useBlogText();
 const { t } = useRetro();
 const { data: post } = await useAsyncData("retro-post", () =>
-  queryCollection("blog").order("date", "DESC").first(),
+  queryCollection("blog")
+    .select("path", "title", "description", "date", "tags")
+    .order("date", "DESC")
+    .first(),
 );
 </script>
 <template>
@@ -16,16 +19,16 @@ const { data: post } = await useAsyncData("retro-post", () =>
           "Ik bouw webapps met Laravel en Nuxt. De laatste tijd zoek ik uit wat er gebeurt als honderd mensen tegelijk hetzelfde product bestellen en hoe vaak een taalmodel een factuur verkeerd leest.",
         )
       }}
-    </div></RetroPanel
-  >
+    </div>
+  </RetroPanel>
   <RetroDirectory />
   <RetroPanel
     v-if="post"
     :title="t('Latest weblog entry', 'Nieuwste blogbericht')"
   >
     <div class="post">
-      <small
-        >{{
+      <small>
+        {{
           new Date(post.date).toLocaleDateString(t("en-GB", "nl-NL"), {
             day: "2-digit",
             month: "short",
@@ -33,12 +36,12 @@ const { data: post } = await useAsyncData("retro-post", () =>
             timeZone: "Europe/Amsterdam",
           })
         }}
-        / {{ post.tags?.[0] }}</small
-      >
+        / {{ post.tags?.[0] }}
+      </small>
       <NuxtLink :to="post.path + '/'">{{ blogText(post).title }}</NuxtLink>
       {{ blogText(post).description }}
-    </div></RetroPanel
-  >
+    </div>
+  </RetroPanel>
   <RetroPanel :title="t('A bit about me', 'Even voorstellen')">
     <div>
       <p>
@@ -49,18 +52,18 @@ const { data: post } = await useAsyncData("retro-post", () =>
           )
         }}
       </p>
-      <NuxtLink to="/about/"
-        >{{
+      <NuxtLink to="/about/">
+        {{
           t("My journey and work history", "Mijn achtergrond en werkervaring")
         }}
-        »</NuxtLink
-      >
-    </div></RetroPanel
-  >
+        »
+      </NuxtLink>
+    </div>
+  </RetroPanel>
   <RetroPanel :title="t('Experience', 'Ervaring')">
     <div v-for="job in experiences" :key="job.start">
-      <strong class="block">{{ job.company }}</strong
-      >{{ t(job.role, job.roleNl) }} / {{ job.start }} –
+      <strong class="block">{{ job.company }}</strong>
+      {{ t(job.role, job.roleNl) }} / {{ job.start }} –
       {{ job.end === "Present" ? t("Present", "heden") : job.end }}
     </div>
   </RetroPanel>
